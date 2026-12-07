@@ -25,4 +25,4 @@ The threshold decision is a review signal. The initial model outputs an uncalibr
 
 The completed Tasks 1–3 are the product's research baseline. The reference Random Forest used 2,140,275 fitting rows and reached 0.9884 average precision on 250,000 reserved UNSW flows. Those results establish a same-source benchmark. Cross-source generalization, score calibration, operational latency, the IoT track and 100M-scale processing each require separate evidence.
 
-The course final deliverable is the finished first release, evaluated model and documented results. The handbook extends it with independent sources, scaling, deeper model comparisons, additional interfaces and a measured investigation assistant. [Product phases](PHASES.md) · [Rubric assessment](ASSESSMENT.md)
+The course final deliverable is the finished first release, evaluated model and documented results. The handbook extends it with independent sources, scaling, deeper model comparisons, additional interfaces and a measured investigation assistant. [Requirements and acceptance checks](REQUIREMENTS.md) · [Product phases](PHASES.md) · [Rubric assessment](ASSESSMENT.md)

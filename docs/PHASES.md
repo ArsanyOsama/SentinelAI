@@ -1,58 +1,57 @@
-# Phased completion checklist
+# Product engineering phases
 
-## Phase 0 — Make the handover reproducible
+The three course tasks established the experimental baseline. These phases turn that baseline into an AI product with verifiable components and release gates. See the [product definition](PRODUCT.md) and [assignment audit](ASSESSMENT.md).
 
-- [x] Separate source, notebooks, contracts and compact evidence from data and fitted artifacts.
-- [x] Provide an app entrypoint, pinned dependencies and a launch guide.
-- [x] Create the private GitHub repository and push the starter to `main`.
-- [ ] Deploy the starter and confirm its hosted URL.
-- [ ] Have another teammate follow the clean-checkout guide and record their result.
+## Phase 0 — Establish the engineering baseline
 
-**Done when:** a teammate can locate each Task 1–3 result and explain the source, split and fitting boundary.
+- [x] Create and push the private source repository, app entrypoint and dependency pins.
+- [x] Preserve the completed Task 1–3 evidence, input contract and reference model fingerprint. Keep operational data and fitted artifact files outside Git.
+- [x] Provide the local launch command and a reusable smoke check for the preview, input validation and optional reference-model scoring.
+- [ ] Verify the pushed revision from a clean checkout and document the result.
+- [ ] Verify the hosted starter URL and distinguish preview from live scoring.
 
-## Phase 1 — Finish the course narrative
+**Gate:** a clean checkout launches the starter, invalid inputs are rejected, and the hosted starter renders the reference evidence.
 
-- [ ] Agree on success criteria for attack recall and false alerts using training-side validation and the intended analyst workflow.
-- [ ] Verify the source terms, write the dataset card, and explain the benchmark and proxy split limitations.
-- [ ] Select one figure for each of three EDA findings and connect each to a feature or evaluation choice.
-- [ ] Prepare a short rationale for all three model families and the default-versus-tuned comparison.
-- [ ] If feasible, compare a raw-feature baseline and the engineered pipeline on the same training folds. Keep both results, including a small or negative gain.
+## Phase 1 — Build the scoring system
 
-**Done when:** any teammate can explain what went from Task 1 to Task 2 to Task 3 without reading the notebook.
+- [ ] Define versioned request and prediction contracts, including row IDs, ordered inputs, model ID, score and decision threshold.
+- [ ] Move shared validation, artifact loading and inference into reusable modules. Connect Streamlit to the same inference interface.
+- [ ] Add a model manifest and an approved provisioning path that verifies source, hashes and runtime compatibility. Fail clearly on mismatched artifacts.
+- [ ] Evaluate parity with Task 3 on the five saved replay rows and a synthetic edge-case batch. Measure response time and resource use at useful batch sizes.
 
-## Phase 2 — Understand errors and score reliability
+**Gate:** the same approved input and model yield the same score and label in the reference run and product. This phase implements final rubric 04, 05 and 08 using the Task 2 fit/transform boundary and Task 3 reload method.
 
-- [ ] Freeze the winner and its threshold from the completed Task 3 run.
-- [ ] Profile the 234 missed attacks and 501 false alerts by feature regime, protocol and attack category where the source metadata can be joined by row offset. Show group counts with rates.
-- [ ] Produce a reliability diagram and Brier score. Use validation predictions for any calibration or threshold change.
-- [ ] Treat analyses after seeing the test as descriptive. Confirm any revised model on an independently reserved evaluation.
+## Phase 2 — Build the analyst workflow
 
-**Done when:** explain whom the model misses, how the alert threshold trades precision for recall, and what its score can mean to an analyst.
+- [ ] Support template download, bounded CSV intake, clear row-specific validation failures and a batch summary.
+- [ ] Build the review queue with threshold status, case details, sorting/filtering and export of evidence-linked review records.
+- [ ] Keep sample data available for the demo. Verify behavior when inputs or model assets are unavailable.
 
-## Phase 3 — Explain the model and finish the product
+**Gate:** an analyst can complete an authorized sample triage from intake through export with a verified model. This phase implements final rubric 08 and the handbook analyst UI workflow.
 
-- [ ] Publish a global explanation such as permutation importance on reserved validation groups, alongside built-in importance where useful.
-- [ ] Explain at least one correct alert, a false positive and a missed attack. Connect transformed fields back to raw features.
-- [ ] Validate sample/raw input, blanks, ranges, novel categories and exact feature ordering in the app.
-- [ ] Compare app predictions and labels with the notebook on the same trusted sample and threshold.
-- [ ] Add explanation view, handle missing model artifacts, and test a fresh launch. Publish a URL if access is authorized, or include the reproducible local launch.
+## Phase 3 — Add reliability and explanations
 
-**Done when:** a reviewer can inspect a flow, understand its score and label, see why the model flagged it, and understand the operating limits.
+- [ ] Profile the 234 missed attacks and 501 false alerts from the fixed UNSW test. Join approved labels to rows by offset, show subgroup support and treat this analysis as descriptive.
+- [ ] Produce a reliability plot and Brier score. Use validation for any calibration or threshold change and reserve independent evaluation for a new release claim.
+- [ ] Produce global importance and local explanations for a correct alert and representative errors. Map transformed outputs back to the original inputs and expose the explanations in the case view.
+- [ ] Add acceptance examples for ambiguous decisions and the score's limits. Evaluate feature ablation on fitting folds if feasible.
 
-## Phase 4 — Submit and rehearse
+**Gate:** the product shows traceable explanations for individual results and the report quantifies errors and reliability. This phase implements final rubric 06 and 07.
 
-- [ ] Include project statement, source citation, written EDA and cleaning, feature rationale, CV comparison, errors, reliability, limitations, XAI and app instructions.
-- [ ] Attach the reference model and run evidence through the team's approved channel. Reproduce sample inference in a clean runtime.
-- [ ] Record a short demo and keep an offline fallback. Rehearse one false-alert case and one missed attack.
+## Phase 4 — Release and deliver the course product
 
-**Done when:** all eight final requirements have an evidence link and a teammate can defend the method in discussion.
+- [ ] Run release checks for inference parity, invalid inputs, explanation output, accessibility and deployment configuration.
+- [ ] Deploy authorized scoring or package an end-to-end local scoring demo. Record the release revision, artifact hash, launch instructions and hosted link when available.
+- [ ] Attach the problem/dataset card, EDA figures, preprocessing rationale, default/tuned comparison, error and reliability evidence, XAI results and a short demo. Map each deliverable to the eight final rubric sections.
 
-## Phase 5 — Handbook extensions
+**Gate:** a reviewer can reproduce the evidence and complete the analyst workflow through the released application. Tasks 1–3 and the TA baseline act as supporting evidence.
 
-- [ ] Verify independent source inventory and eligibility before counting larger data.
-- [ ] Complete leave-one-source-out and size scaling comparisons with frozen external tests.
-- [ ] Add MLP/boosted baselines if the data and compute justify them. Keep the IoT schema separate.
-- [ ] Benchmark latency and resources, then evaluate any read-only analyst investigation workflow against a human-reviewed case set.
-- [ ] Report measured scale and limits. Keep 100M and production claims tied to release gates.
+## Phase 5 — Extend the system against the professional handbook
 
-**Standout course demo:** show the transition from a typical alert to a difficult false positive, then connect the explanation back to a measured failure pattern and a proposed validation-only improvement.
+- [ ] Verify dataset terms, schemas and eligible unique records. Keep the UQ and IoT contracts separate and distinguish source and aggregate counts.
+- [ ] Run locked leave-one-source-out and training-size experiments; report per-source metrics, calibration and resource measurements.
+- [ ] Compare optional boosted and deep models on equivalent splits. Add a service API only when the scoring contract is stable.
+- [ ] Build a read-only evidence summary for analysts and evaluate it against a human-reviewed case set, with evidence references and unsupported-claim checks.
+- [ ] Publish observed scale, reliability and limitations before claiming 100M processing or production readiness.
+
+**Gate:** independent evaluation and measured resource diagnostics support the release claims. These handbook extensions can proceed after the course product has a working vertical slice.

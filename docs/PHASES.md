@@ -4,7 +4,8 @@
 
 - [x] Separate source, notebooks, contracts and compact evidence from data and fitted artifacts.
 - [x] Provide an app entrypoint, pinned dependencies and a launch guide.
-- [ ] Confirm the remote, initial commit and hosted starter URL.
+- [x] Create the private GitHub repository and push the starter to `main`.
+- [ ] Deploy the starter and confirm its hosted URL.
 - [ ] Have another teammate follow the clean-checkout guide and record their result.
 
 **Done when:** a teammate can locate each Task 1–3 result and explain the source, split and fitting boundary.

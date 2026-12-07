@@ -1,0 +1,20 @@
+{
+  "rows": 250000,
+  "fit_rows": 2140275,
+  "attacks": 8884,
+  "model": "Random Forest",
+  "threshold": 0.6456206296695547,
+  "average_precision": 0.9884459092575649,
+  "roc_auc": 0.9996423495147982,
+  "accuracy": 0.99706,
+  "precision": 0.9452518850398863,
+  "recall": 0.9736605132823053,
+  "f1": 0.9592459107291378,
+  "false_positive_rate": 0.002077838053053302,
+  "tn": 240615,
+  "fp": 501,
+  "fn": 234,
+  "tp": 8650,
+  "model_sha256": "0b353fe7b497a7d1afb6a573dec5ac841c6a569e967106856e16531ad7de964f",
+  "source": "https://drive.google.com/file/d/1v2WNicTu-ig27BBncWmdFvyi7uJp5DG9/view"
+}

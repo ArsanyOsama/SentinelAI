@@ -1,0 +1,6 @@
+criterion,evidence,present
+Frozen data and research,"run_plan.json, fold_counts.csv",True
+Default CV and fit gaps,"default_fold_metrics.csv, default_train_validation_gap.png",True
+Tuning and comparison,"tune_fold_metrics.csv, default_vs_tuned.csv, comparison_notes.md",True
+Winner and final holdout,"selection.json, final_metrics.json, final_diagnostics.png",True
+Save and reload,"winner.joblib, processed_feature_names.json, reload_check.csv",True

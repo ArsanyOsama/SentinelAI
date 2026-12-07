@@ -1,0 +1,21 @@
+{
+  "full_rows": 2390275,
+  "original_columns": 45,
+  "sample_rows": 100000,
+  "accepted_sample_rows": 100000,
+  "quarantined_sample_rows": 0,
+  "full_attack_percent": 3.9766554057587515,
+  "sample_attack_rows": 4043,
+  "sample_attack_percent": 4.043,
+  "sample_missing_cells": 0,
+  "full_exact_extra_payload_copies": 0,
+  "duration_zero_rows": 94087,
+  "duration_max": 4294965.0,
+  "incoming_bytes_iqr_flags": 11293,
+  "incoming_bytes_median": 1684.0,
+  "bytes_packet_spearman": 0.916011731681854,
+  "longest_maxpacket_equal_rows": 100000,
+  "smallest_attack_group_rows": 9,
+  "source_sha256": "05019e3ac8d55b3f074f9f042623bbbb1af2527b8b78558c69353ccb2ccefa3f",
+  "execution_environment": "local Python on source-hash-matched bytes"
+}

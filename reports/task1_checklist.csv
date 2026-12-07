@@ -1,0 +1,21 @@
+requirement,status,evidence
+Read dataset,implemented and executed,preview + full-source audit
+Random sample,implemented and executed,seeded full-file priority sample + random display
+Size,implemented and executed,full source and sample shapes separately reported
+Information,implemented and executed,raw and cleaned types/counts/memory
+Column names,implemented and executed,original names and normalized mapping
+Descriptions,implemented and executed,raw and numeric descriptions
+Unique values,implemented and executed,per-column cardinality table
+Class balance,implemented and executed,full binary/category counts and sample coverage
+Missing values,implemented and executed,full-source blank/parse/inf audit + sample missingness and justified retention
+Duplicate rows,implemented and executed,full payload candidates verified exactly; sample checks; explicit retain policy
+Outlier detection,implemented and executed,measurement-only IQR + zero-IQR diagnostics
+Outlier treatment,implemented and executed,keep/cap/log/remove comparison on IN_BYTES; class impact; retain decision
+Univariate EDA,implemented and executed,summary tables + raw/log distributions + code frequencies
+Feature vs target,implemented and executed,class summaries + log1p boxplots + label checks
+Feature vs feature,implemented and executed,two interpreted pairs with sample count
+Correlation,implemented and executed,Pearson/Spearman with semantic exclusions + top pairs
+GroupBy,implemented and executed,attack/protocol counts/medians + class missingness
+Written observations,implemented and executed,measured interpretations in each section + final findings
+Cleaning decisions,implemented and executed,logged actions and explicit reasons/limitations
+Project alignment,implemented and executed,development source only; no leakage/forced schema merge/false scale claim

@@ -1,0 +1,44 @@
+{
+  "raw_sha256": "05019e3ac8d55b3f074f9f042623bbbb1af2527b8b78558c69353ccb2ccefa3f",
+  "raw_rows": 2390275,
+  "eligible_rows": 2390275,
+  "quarantined_rows": 0,
+  "eligible_attacks": 95053,
+  "seed": 42,
+  "task1_exposed_rows": 100000,
+  "task1_exposed_groups": 95287,
+  "holdout_candidate_groups": 1808985,
+  "train_rows": 2140275,
+  "train_attacks": 86169,
+  "holdout_rows": 250000,
+  "holdout_attacks": 8884,
+  "row_overlap": 0,
+  "flow_proxy_overlap": 0,
+  "task1_to_holdout_proxy_overlap": 0,
+  "all_cv_fits_at_least_1m": true,
+  "cv_folds": [
+    {
+      "fold": 0,
+      "fit_rows": 1426827,
+      "validation_rows": 713448,
+      "fit_attacks": 57719,
+      "validation_attacks": 28450
+    },
+    {
+      "fold": 1,
+      "fit_rows": 1428694,
+      "validation_rows": 711581,
+      "fit_attacks": 58102,
+      "validation_attacks": 28067
+    },
+    {
+      "fold": 2,
+      "fit_rows": 1425029,
+      "validation_rows": 715246,
+      "fit_attacks": 56517,
+      "validation_attacks": 29652
+    }
+  ],
+  "cv_strategy": "seeded round-robin by proxy group size and attack count",
+  "holdout_role": "reserved same-source proxy-group holdout"
+}

@@ -1,0 +1,13 @@
+requirement,status,evidence
+Identify Features,implemented and executed,source roles/types and forbidden-ID/label contract
+Create Features,implemented and executed,visible target-free formulas; equality with reusable transformer
+Review Changes,implemented and executed,"feature change log, engineered types and contract"
+Define Inputs,implemented and executed,X separated from binary Label; clustering exception documented
+Split Data,implemented and executed,seeded stratified 80/20; source row lineage and overlap accounting
+Avoid Leakage,implemented and executed,preprocessing fit only on train; prior EDA and dependency limits disclosed
+Missing Values,implemented and executed,training-only numeric median and documented category/binary fallbacks
+Categorical Encoding,implemented and executed,train-fitted one-hot vocabulary and unknown handling
+Feature Scaling,implemented and executed,training-only numerical scaling; binary unscaled
+Check Outputs,implemented and executed,shapes and small numerical previews
+Validate Features,implemented and executed,"finite values, aligned names, state and unknown checks"
+Save Preparation,implemented and executed,"raw X/y, matrices, pipeline, versioned split/schema and successful reload"

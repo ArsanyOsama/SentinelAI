@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+.streamlit/secrets.toml
+artifacts/
+data/raw/
+data/processed/
+**/outputs/
+*.parquet
+*.joblib
+*.pkl
+*.npz
+*.zip

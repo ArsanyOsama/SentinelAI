@@ -9,14 +9,14 @@
 | GitHub repository | [ArsanyOsama/SentinelAI](https://github.com/ArsanyOsama/SentinelAI), private and visible to invited reviewers |
 | Streamlit app | Hosted URL pending. The local preview is for live demonstration from the development computer. |
 
-SentinelAI helps security analysts prioritize network flows for review by classifying them as benign or attack traffic from measured flow features. This starter presents the verified benchmark evidence. Local scoring uses the approved Task 3 artifact. The full analyst review and explanation workflow is scheduled in the [product phases](PHASES.md).
+SentinelAI helps security analysts prioritize network flows for review by classifying them as benign or attack traffic from measured flow features. The dashboard starts with a synthetic flow scored by the approved Task 3 model and shows its raw measurements, engineered features, score and explanation. Model-enabled scoring accepts CSV inputs, displays flagged flows and exports results. The review record, reliability report and independent evaluation have separate release checks. [Product phases](PHASES.md)
 
 ## Phase 0 registration audit
 
 | Check | Evidence |
 |---|---|
 | Repository and handover | Pushed source notebooks, versioned data contract, dependency pins, rubric assessment and product requirements. Raw data, private model files and secrets stay outside Git. |
-| Starter preview | Contains project purpose, evaluation scope, verified metrics, confusion counts and a source link. |
+| Starter preview | Provides a worked flow, feature and pipeline documentation, global and local explanations, and a separate benchmark view. |
 | Local inference | The Stage 0 smoke script validates malformed inputs and runs the verified reference pipeline on a synthetic flow when the model is provisioned. |
 | Reviewer access | GitHub stays private. A reviewer needs an invitation or another approved way to open the code. |
 | Hosted preview | Open until Streamlit Community Cloud can access the private repository and a deployed preview is opened successfully. Do not put a localhost address in the registration form. |

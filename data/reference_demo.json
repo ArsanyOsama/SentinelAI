@@ -1,0 +1,83 @@
+{
+  "baseline": 0.04025999462685869,
+  "score": 0.4478298780080507,
+  "transformed_width": 400,
+  "contributions": [
+    {
+      "feature": "numeric__log1p_MIN_TTL",
+      "effect": 0.16817985095350438
+    },
+    {
+      "feature": "numeric__log1p_MAX_TTL",
+      "effect": 0.15034963541855156
+    },
+    {
+      "feature": "numeric__log1p_NUM_PKTS_UP_TO_128_BYTES",
+      "effect": 0.07453671481234124
+    },
+    {
+      "feature": "numeric__log1p_total_bytes",
+      "effect": 0.02486313026219598
+    },
+    {
+      "feature": "numeric__log1p_out_mean_packet_bytes",
+      "effect": 0.023866121670808944
+    },
+    {
+      "feature": "binary__tcp_psh",
+      "effect": -0.022713101040764724
+    },
+    {
+      "feature": "numeric__packet_balance",
+      "effect": 0.021893289778218823
+    },
+    {
+      "feature": "categorical__cat_protocol_17",
+      "effect": -0.0190394272199398
+    }
+  ],
+  "global_importance": [
+    {
+      "feature": "numeric__log1p_MIN_TTL",
+      "importance": 0.14031872159264497
+    },
+    {
+      "feature": "numeric__log1p_MIN_IP_PKT_LEN",
+      "importance": 0.12802208273449697
+    },
+    {
+      "feature": "numeric__log1p_MAX_TTL",
+      "importance": 0.10252216231339678
+    },
+    {
+      "feature": "numeric__log1p_SHORTEST_FLOW_PKT",
+      "importance": 0.06531292002045425
+    },
+    {
+      "feature": "numeric__log1p_out_byte_share",
+      "importance": 0.03459640807542003
+    },
+    {
+      "feature": "numeric__packet_balance",
+      "importance": 0.03186017842903089
+    },
+    {
+      "feature": "numeric__log1p_OUT_PKTS",
+      "importance": 0.02907899866412926
+    },
+    {
+      "feature": "numeric__log1p_NUM_PKTS_UP_TO_128_BYTES",
+      "importance": 0.02877499602496248
+    }
+  ],
+  "engineered_examples": {
+    "log1p_total_bytes": "7.0909098220799835",
+    "log1p_total_packets": "2.302585092994046",
+    "packet_balance": "0.1111111111111111",
+    "no_out_packets": "0.0",
+    "cat_protocol": "6",
+    "cat_dst_port_band": "well_known_0_1023"
+  },
+  "model_sha256": "0b353fe7b497a7d1afb6a573dec5ac841c6a569e967106856e16531ad7de964f",
+  "source": "synthetic_examples.json"
+}

@@ -14,9 +14,9 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
 ```
 
-The local address is `http://localhost:8501`. The app starts in benchmark-preview mode. For scoring, a team member can place the original Task 3 model at `artifacts/winner.joblib`. The app checks its SHA-256 against the reference metrics before loading it. Use the synthetic example or download the 32-field CSV template. The results are attack scores, and calibration has not yet been assessed.
+The local address is `http://localhost:8501`. The dashboard opens on a synthetic flow scored in advance by the reference forest. It shows raw measurements, selected engineered features and the score changes along that flow's tree paths. For live CSV scoring, provision the approved Task 3 artifact at `artifacts/winner.joblib` or point the deployment environment's `SENTINELAI_MODEL_PATH` to its file. The app checks SHA-256 and the feature contract before using it. The results are attack scores, and calibration has not yet been assessed.
 
-For Community Cloud, use branch `main`, entrypoint `streamlit_app.py`, and Python 3.12. The starter deploys without a model file and shows the evidence tab. [Official deployment instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
+For Community Cloud, use branch `main`, entrypoint `streamlit_app.py`, and Python 3.12. The public preview can display the scored synthetic flow, its explanation and benchmark evidence without a model file. Enabling live scoring requires provisioning the verified model in the deployment environment. [Official deployment instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
 
 ## Project map
 

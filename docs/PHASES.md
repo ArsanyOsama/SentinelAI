@@ -7,8 +7,8 @@ The three course tasks established the experimental baseline. These phases turn 
 - [x] Create and push the private source repository, app entrypoint and dependency pins.
 - [x] Preserve the completed Task 1–3 evidence, input contract and reference model fingerprint. Keep operational data and fitted artifact files outside Git.
 - [x] Provide the local launch command and a reusable smoke check for the preview, input validation and optional reference-model scoring.
-- [x] Prepare the registration handover and give the starter a clearly labelled benchmark preview. [Registration audit](REGISTRATION.md)
-- [x] Verify the pushed revision from a clean GitHub checkout. Preview, four invalid-input checks, and synthetic-flow scoring with the approved local artifact all passed on `25cafdb`.
+- [x] Prepare the registration handover and an analyst-facing starter with a worked synthetic flow, feature and pipeline views, a threshold decision, and model explanations. [Registration audit](REGISTRATION.md)
+- [x] Verify the starter preview and the four invalid-input cases. With the approved local artifact, verify that clicking Score flows reproduces the synthetic flow's reference score.
 - [ ] Verify the hosted starter URL. Streamlit currently cannot select this private repository. The runnable local release is verified, and the hosted starter remains a preview until model provisioning is ready.
 
 **Local handover gate passed:** a clean checkout launches the starter, invalid inputs are rejected, and adding the verified artifact enables scoring. Hosted deployment remains a separate open check. See the [private-repository access instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/get-started/connect-your-github-account).
@@ -16,7 +16,7 @@ The three course tasks established the experimental baseline. These phases turn 
 ## Phase 1 — Build the scoring system
 
 - [ ] Define versioned request and prediction contracts, including row IDs, ordered inputs, model ID, score and decision threshold.
-- [ ] Move shared validation, artifact loading and inference into reusable modules. Connect Streamlit to the same inference interface.
+- [x] Connect Streamlit to shared validation, artifact loading and inference modules.
 - [ ] Add a model manifest and an approved provisioning path that verifies source, hashes and runtime compatibility. Fail clearly on mismatched artifacts.
 - [ ] Evaluate parity with Task 3 on the five saved replay rows and a synthetic edge-case batch. Measure response time and resource use at useful batch sizes.
 

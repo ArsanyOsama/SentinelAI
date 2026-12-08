@@ -1,0 +1,80 @@
+"""Read-only inference and exact path evidence for the reference forest."""
+import hashlib
+import sys
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+
+
+def load_verified(path, expected_sha, columns):
+    if hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha:
+        raise ValueError("Model fingerprint differs from the reviewed reference.")
+    helper = Path(__file__).resolve().parents[1] / "reproduction" / "task2"
+    if str(helper) not in sys.path:
+        sys.path.insert(0, str(helper))
+    artifact = joblib.load(path)
+    if artifact["input_features"] != columns:
+        raise ValueError("Model inputs differ from the app feature contract.")
+    return artifact
+
+
+def score_batch(artifact, rows):
+    pipeline = artifact["pipeline"]
+    scores = pipeline.predict_proba(rows)[:, list(pipeline.classes_).index(1)]
+    if not np.isfinite(scores).all() or not ((0 <= scores) & (scores <= 1)).all():
+        raise ValueError("The reference model returned an invalid score.")
+    threshold = float(artifact["selection"]["threshold"])
+    return pd.DataFrame({
+        "flow_id": [f"flow-{i:04d}" for i in range(1, len(rows) + 1)],
+        "attack_score": scores,
+        "decision_threshold": threshold,
+        "triage_label": np.where(scores >= threshold, "Flagged for review", "Benign prediction"),
+    })
+
+
+def explain_flow(artifact, row):
+    """Sum child-minus-parent attack fractions along each tree's actual path."""
+    pipeline = artifact["pipeline"]
+    prepare = pipeline.named_steps["prepare"]
+    forest = pipeline.named_steps["model"]
+    encoded = prepare.transform(row)
+    values = (encoded.toarray() if hasattr(encoded, "toarray") else encoded).ravel().astype(np.float32)
+    names = artifact["processed_feature_names"]
+    if len(values) != len(names):
+        raise ValueError("Transformed feature names and matrix width differ.")
+    index = list(forest.classes_).index(1)
+    contributions = np.zeros(len(names))
+    baseline = 0.0
+    for estimator in forest.estimators_:
+        tree = estimator.tree_
+        fractions = tree.value[:, 0, index] / tree.value[:, 0, :].sum(axis=1)
+        baseline += fractions[0]
+        node = 0
+        while tree.children_left[node] != tree.children_right[node]:
+            feature = tree.feature[node]
+            left, right = tree.children_left[node], tree.children_right[node]
+            child = left if float(values[feature]) <= tree.threshold[node] else right
+            contributions[feature] += fractions[child] - fractions[node]
+            node = child
+    count = len(forest.estimators_)
+    baseline /= count
+    contributions /= count
+    score = float(pipeline.predict_proba(row)[0, index])
+    if not np.isclose(baseline + contributions.sum(), score, rtol=0, atol=1e-8):
+        raise ValueError("The path explanation did not reconcile with the model score.")
+    ranking = np.argsort(-np.abs(contributions), kind="stable")
+    table = [{"feature": names[i], "effect": float(contributions[i])}
+             for i in ranking[:8] if contributions[i] != 0]
+    global_order = np.argsort(-forest.feature_importances_, kind="stable")[:8]
+    global_table = [{"feature": names[i], "importance": float(forest.feature_importances_[i])}
+                    for i in global_order]
+    engineered = prepare.named_steps["row_features"].transform(row).iloc[0]
+    examples = engineered.reindex(["log1p_total_bytes", "log1p_total_packets", "packet_balance",
+                                    "no_out_packets", "cat_protocol", "cat_dst_port_band"])
+    return {
+        "baseline": baseline, "score": score, "transformed_width": len(names),
+        "contributions": table, "global_importance": global_table,
+        "engineered_examples": examples.astype("string").to_dict(),
+    }

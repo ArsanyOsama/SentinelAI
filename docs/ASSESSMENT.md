@@ -27,8 +27,8 @@ The Task 1 and Task 2 checklist CSVs preserve the underlying item-by-item eviden
 | 04 Preprocessing | Mostly covered | Document the same ordered schema and fold-local transformations. Add a controlled features-with/without comparison if feasible using only the frozen fitting pool. The existing balanced-weight logistic candidate is a documented imbalance experiment. |
 | 05 Model development | Covered | Keep three defaults, tuned comparison, split method, metrics, times, complexity and selection rationale. Fit time includes cache and preparation effects. |
 | 06 Evaluation, errors and reliability | Partial | Recorded accuracy, AP, ROC-AUC, precision, recall, F1 and confusion counts. Profile FP/FN cases and subgroup support. Report Brier score and a reliability diagram before calling scores calibrated. Keep the completed holdout as fixed evidence and use training-only validation for new choices. |
-| 07 Explainability | Partial | Root/impurity inspection found MIN_TTL important in the saved forest. Add global validation permutation or SHAP importance and local explanations for representative true and false decisions. Interpret TTL as potentially source-specific. |
-| 08 Streamlit and submission | Starter | Starter evidence view and contract-based scoring adapter. Finish local/global XAI display, validate app behavior and demonstrate scoring with a verified model. Assemble report, short demo, environment file and a verified deployment link or reproducible local launch. |
+| 07 Explainability | Partial | The starter shows global Random Forest impurity importance and per-flow changes in attack score along the forest's decision paths. Add global validation permutation or SHAP importance and local explanations for representative true and false decisions. Interpret TTL as potentially source-specific. |
+| 08 Streamlit and submission | Starter verified locally | The flow triage view shows the input contract, engineered features, preprocessing stages, score, threshold and feature effects. The approved model enables validated CSV scoring. Remaining submission work includes the final report, short demo and hosted verification. |
 
 ## Course and TA alignment
 
@@ -44,7 +44,7 @@ TA Cardiovascular baseline cells 37–57 provide the sequence from pipeline and 
 | Larger UQ source collection and IoT benchmark | Independent research work. Needs verified acquisition, source and schema mapping, cross-source deduplication, and separate IoT preparation. Aggregate and parent datasets can overlap. |
 | Leave-one-source-out and scaling | Still to run. Freeze external sources, compare nested fitting sizes using matching evaluation, and record measured memory, latency and throughput. |
 | Additional learning systems and ablations | Handbook stretch work includes boosted models, MLP and controlled comparisons. The course comparison already has three classical models. |
-| Analyst tools and agent investigation | Starter Streamlit view only. The handbook proposes a read-only analyst aid with evidence attribution and human review. Delivery and evaluation of that workflow are future work. |
+| Analyst tools and agent investigation | Starter triage view with flow detail, score evidence and a flagged-flow queue when the approved model is provisioned. Saved investigations and human dispositions remain future work. |
 | 100M processing, production and release gates | Unverified. Report observed eligible and independently counted records, hardware and test evidence before claiming scale, reliability or production readiness. |
 
 The benchmark result is strong for reserved groups drawn from UNSW. Proxy separation does not establish capture independence or cross-network transfer. See the [publisher's dataset description](https://www.cyber.uq.edu.au/node/824).

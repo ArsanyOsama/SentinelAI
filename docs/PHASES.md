@@ -7,6 +7,7 @@ The three course tasks established the experimental baseline. These phases turn 
 - [x] Create and push the private source repository, app entrypoint and dependency pins.
 - [x] Preserve the completed Task 1–3 evidence, input contract and reference model fingerprint. Keep operational data and fitted artifact files outside Git.
 - [x] Provide the local launch command and a reusable smoke check for the preview, input validation and optional reference-model scoring.
+- [x] Prepare the registration handover and give the starter a clearly labelled benchmark preview. [Registration audit](REGISTRATION.md)
 - [x] Verify the pushed revision from a clean GitHub checkout. Preview, four invalid-input checks, and synthetic-flow scoring with the approved local artifact all passed on `25cafdb`.
 - [ ] Verify the hosted starter URL. Streamlit currently cannot select this private repository. The runnable local release is verified, and the hosted starter remains a preview until model provisioning is ready.
 

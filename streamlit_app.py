@@ -14,13 +14,51 @@ CONTRACT = json.loads((BASE / "data" / "feature_contract.json").read_text(encodi
 INPUTS = CONTRACT["source_input_columns"]
 
 st.set_page_config(page_title="SentinelAI", page_icon="🛡️", layout="wide")
-st.title("SentinelAI")
-st.caption("Network-flow triage for security analysts")
+st.markdown(
+    """
+    <style>
+      .sentinel-hero {
+        background: linear-gradient(115deg, #0c203a 0%, #133752 58%, #146059 100%);
+        color: #f1f7ff;
+        border: 1px solid #3b6b78;
+        border-radius: 20px;
+        padding: clamp(1.35rem, 4vw, 2.65rem);
+        margin: .25rem 0 1.3rem;
+      }
+      .sentinel-hero h1 {
+        color: inherit;
+        font-size: clamp(2.3rem, 6vw, 4rem);
+        padding: .2rem 0 .4rem;
+        letter-spacing: -.045em;
+      }
+      .sentinel-hero p {
+        max-width: 43rem;
+        color: #daedf4;
+        margin: 0;
+        font-size: 1.05rem;
+      }
+      .sentinel-hero .preview-label {
+        font-size: .76rem;
+        color: #a8f2e4;
+        letter-spacing: .07em;
+        font-weight: 650;
+        text-transform: uppercase;
+      }
+    </style>
+    <header class="sentinel-hero">
+      <p class="preview-label">Course project preview</p>
+      <h1>SentinelAI</h1>
+      <p>Network-flow triage for security analysts. Inspect how the reference model separated
+      benign traffic from attack-labelled flows on the reserved UNSW benchmark.</p>
+    </header>
+    """,
+    unsafe_allow_html=True,
+)
 evidence, demo = st.tabs(["Benchmark evidence", "Score flow records"])
 
 with evidence:
     st.subheader("Reserved UNSW test")
-    st.write("Tuned Random Forest · 250,000 reserved flows · same-source evaluation")
+    st.write(f"Tuned Random Forest · {REPORT['rows']:,} reserved flows · same-source evaluation")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Average precision", f"{REPORT['average_precision']:.4f}")
     c2.metric("Attack recall", f"{REPORT['recall']:.2%}")
@@ -35,6 +73,7 @@ with evidence:
              f"and raised {REPORT['fp']:,} false alerts at the validation-selected threshold.")
     st.caption("Scores from this experiment describe NF-UNSW-NB15-v2. "
                "The final reliability and explanation analyses are tracked in the project checklist.")
+    st.link_button("View dataset source", "https://www.cyber.uq.edu.au/node/824#nf-unsw-nb15-v2")
 
 
 @st.cache_resource

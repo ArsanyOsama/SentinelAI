@@ -28,4 +28,4 @@ For Community Cloud, use branch `main`, entrypoint `streamlit_app.py`, and Pytho
 | `reports/` | Small benchmark summaries and course checklist evidence |
 | `docs/` | Readiness assessment, phased checklist, and reproduction guide |
 
-[Completed Task 3 evidence](https://colab.research.google.com/drive/1Fbkci570MvOPBNv6L-D00MzMb8gF3fpA) · [Product definition](docs/PRODUCT.md) · [Product phases](docs/PHASES.md) · [Reproduction guide](docs/REPRODUCTION.md)
+[Completed Task 3 evidence](https://colab.research.google.com/drive/1Fbkci570MvOPBNv6L-D00MzMb8gF3fpA) · [Registration handover](docs/REGISTRATION.md) · [Product definition](docs/PRODUCT.md) · [Product phases](docs/PHASES.md) · [Reproduction guide](docs/REPRODUCTION.md)

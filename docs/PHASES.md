@@ -4,14 +4,14 @@ The three course tasks established the experimental baseline. These phases turn 
 
 ## Phase 0 — Establish the engineering baseline
 
-- [x] Create and push the private source repository, app entrypoint and dependency pins.
+- [x] Push the source, root `streamlit_app.py` entry point and dependency pins. Verify public repository access.
 - [x] Preserve the completed Task 1–3 evidence, input contract and reference model fingerprint. Keep operational data and fitted artifact files outside Git.
 - [x] Provide the local launch command and a reusable smoke check for the preview, input validation and optional reference-model scoring.
 - [x] Prepare the registration handover and an analyst-facing starter with a worked synthetic flow, feature and pipeline views, a threshold decision, and model explanations. [Registration audit](REGISTRATION.md)
-- [x] Verify the starter preview and the four invalid-input cases. With the approved local artifact, verify that clicking Score flows reproduces the synthetic flow's reference score.
-- [ ] Verify the hosted starter URL. Streamlit currently cannot select this private repository. The runnable local release is verified, and the hosted starter remains a preview until model provisioning is ready.
+- [x] Verify the starter preview and the four invalid-input cases from a clean checkout. With the approved local artifact, verify that clicking Score flows reproduces the synthetic flow's reference score.
+- [x] Deploy the starter from `main` with Python 3.12. Verify public sharing, the synthetic flow decision and the pipeline and benchmark tabs. [Hosted dashboard](https://sentinelai-arsanyosama.streamlit.app/)
 
-**Local handover gate passed:** a clean checkout launches the starter, invalid inputs are rejected, and adding the verified artifact enables scoring. Hosted deployment remains a separate open check. See the [private-repository access instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/get-started/connect-your-github-account).
+**Phase 0 passed on 8 December 2026.** Reviewers can open the public dashboard or run the starter locally, where the verified artifact enables live scoring. Hosted model provisioning and broader inference verification are Phase 1 work. [Registration handover](REGISTRATION.md)
 
 ## Phase 1 — Build the scoring system
 

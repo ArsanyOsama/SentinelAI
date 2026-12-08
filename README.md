@@ -6,6 +6,8 @@ The current benchmark is **NF-UNSW-NB15-v2**. The selected Random Forest was fit
 
 ## Start the app
 
+[Open the public SentinelAI dashboard](https://sentinelai-arsanyosama.streamlit.app/) to inspect the worked flow, feature pipeline and reference benchmark.
+
 Install Python 3.11 or 3.12 and run these commands from the repository root:
 
 ```powershell
@@ -16,7 +18,7 @@ python -m venv .venv
 
 The local address is `http://localhost:8501`. The dashboard opens on a synthetic flow scored in advance by the reference forest. It shows raw measurements, selected engineered features and the score changes along that flow's tree paths. For live CSV scoring, provision the approved Task 3 artifact at `artifacts/winner.joblib` or point the deployment environment's `SENTINELAI_MODEL_PATH` to its file. The app checks SHA-256 and the feature contract before using it. The results are attack scores, and calibration has not yet been assessed.
 
-For Community Cloud, use branch `main`, entrypoint `streamlit_app.py`, and Python 3.12. The public preview can display the scored synthetic flow, its explanation and benchmark evidence without a model file. Enabling live scoring requires provisioning the verified model in the deployment environment. [Official deployment instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
+The public deployment uses branch `main`, the root `streamlit_app.py` entry point, and Python 3.12. The entry point loads the dashboard views and resolves paths to the input contract and benchmark files. The public preview displays a saved score and explanation. Live scoring on the host requires provisioning the verified model in the deployment environment. [Official deployment instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
 
 ## Project map
 

@@ -1,6 +1,6 @@
 # Final project readiness assessment
 
-The submission has an executed UNSW modeling workflow and a tested model reload from Task 3. The final project still needs a case-level error analysis, reliability evaluation, global and local explanations, and a scoring app demonstrated end to end. The initial repository packages code and small evidence files. The benchmark and the handbook's larger research program have separate completion criteria.
+The submission has an executed UNSW modeling workflow, a tested model reload from Task 3 and a public Phase 0 dashboard. The starter demonstrates local and global explanations, and the clean-checkout scoring test reproduced the synthetic flow's reference score with the approved artifact. The final release still needs case-level error and reliability analysis, explanations for representative errors, and a demonstrated analyst workflow from scoring through review. The handbook's larger research program has separate completion criteria.
 
 ## Task sheets
 
@@ -28,7 +28,7 @@ The Task 1 and Task 2 checklist CSVs preserve the underlying item-by-item eviden
 | 05 Model development | Covered | Keep three defaults, tuned comparison, split method, metrics, times, complexity and selection rationale. Fit time includes cache and preparation effects. |
 | 06 Evaluation, errors and reliability | Partial | Recorded accuracy, AP, ROC-AUC, precision, recall, F1 and confusion counts. Profile FP/FN cases and subgroup support. Report Brier score and a reliability diagram before calling scores calibrated. Keep the completed holdout as fixed evidence and use training-only validation for new choices. |
 | 07 Explainability | Partial | The starter shows global Random Forest impurity importance and per-flow changes in attack score along the forest's decision paths. Add global validation permutation or SHAP importance and local explanations for representative true and false decisions. Interpret TTL as potentially source-specific. |
-| 08 Streamlit and submission | Starter verified locally | The flow triage view shows the input contract, engineered features, preprocessing stages, score, threshold and feature effects. The approved model enables validated CSV scoring. Remaining submission work includes the final report, short demo and hosted verification. |
+| 08 Streamlit and submission | Public starter verified | The flow triage view shows the input contract, engineered features, preprocessing stages, score, threshold and feature effects. The public dashboard uses a saved synthetic result. Local scoring passed with the approved model. Remaining submission work includes the final report, short demo and a scored upload with analyst review. [Dashboard](https://sentinelai-arsanyosama.streamlit.app/) |
 
 ## Course and TA alignment
 

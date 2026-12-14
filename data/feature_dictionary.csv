@@ -1,0 +1,33 @@
+feature,meaning
+IN_BYTES,Bytes in the incoming direction
+OUT_BYTES,Bytes in the outgoing direction
+IN_PKTS,Packets in the incoming direction
+OUT_PKTS,Packets in the outgoing direction
+MIN_TTL,Smallest observed IP time-to-live value
+MAX_TTL,Largest observed IP time-to-live value
+LONGEST_FLOW_PKT,Length in bytes of the largest flow packet
+SHORTEST_FLOW_PKT,Length in bytes of the smallest flow packet
+MIN_IP_PKT_LEN,Smallest observed IP packet length in bytes
+RETRANSMITTED_IN_BYTES,Incoming bytes recorded as retransmitted
+RETRANSMITTED_IN_PKTS,Incoming packets recorded as retransmitted
+RETRANSMITTED_OUT_BYTES,Outgoing bytes recorded as retransmitted
+RETRANSMITTED_OUT_PKTS,Outgoing packets recorded as retransmitted
+NUM_PKTS_UP_TO_128_BYTES,Packet count in the exporter size bucket up to 128 bytes
+NUM_PKTS_128_TO_256_BYTES,Packet count in the 128–256 byte bucket
+NUM_PKTS_256_TO_512_BYTES,Packet count in the 256–512 byte bucket
+NUM_PKTS_512_TO_1024_BYTES,Packet count in the 512–1024 byte bucket
+NUM_PKTS_1024_TO_1514_BYTES,Packet count in the 1024–1514 byte bucket
+TCP_WIN_MAX_IN,Maximum incoming TCP window size
+TCP_WIN_MAX_OUT,Maximum outgoing TCP window size
+DNS_TTL_ANSWER,Time to live for the DNS answer
+PROTOCOL,IP protocol number such as 6 for TCP
+L7_PROTO,Exporter application protocol code
+ICMP_TYPE,Exporter ICMP type and code field
+ICMP_IPV4_TYPE,ICMP type for IPv4 traffic
+DNS_QUERY_TYPE,DNS record type requested
+FTP_COMMAND_RET_CODE,FTP return code observed by the exporter
+TCP_FLAGS,Combined TCP flag bitmask
+CLIENT_TCP_FLAGS,TCP flag bitmask for the client direction
+SERVER_TCP_FLAGS,TCP flag bitmask for the server direction
+L4_SRC_PORT,Transport source port
+L4_DST_PORT,Transport destination port

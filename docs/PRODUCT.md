@@ -19,7 +19,7 @@ The threshold decision is a review signal. The initial model outputs an uncalibr
 - **Model pipeline:** the saved transformer, preprocessing, classifier and threshold form one versioned inference artifact. Any training change gets a new experiment version. Freeze thresholds using validation and keep a separate test for an independent evaluation.
 - **Inference layer:** a shared validation and scoring interface serves the app and any future API. Each prediction records the contract version, model version and threshold. Explanations map transformed features to analyst-readable inputs.
 - **Application:** Streamlit presents accepted and rejected records, the review queue, a case view and exports. The hosted starter currently shows benchmark evidence when no model is present. Serve the verified artifact through a controlled release process before enabling hosted scoring.
-- **Investigation assistant:** a later, read-only feature can summarize bounded evidence already linked to a case. Every factual claim must point to the evidence. The assistant does not take action on a network or decide incident disposition.
+- **Investigation report:** the release candidate summarizes the selected flow, threshold decision and path contributions with evidence IDs. The analyst records a disposition and can export the review.
 
 ## Evidence and claim limits
 

@@ -1,0 +1,13 @@
+{
+  "model_version": "task3-unsw-rf-v1",
+  "contract_version": "unsw-flow-32-v1",
+  "preprocessing_version": "task2-row-features-task3-fitted-v1",
+  "artifact_path": "artifacts/winner.joblib",
+  "artifact_bytes": 2292614,
+  "sha256": "0b353fe7b497a7d1afb6a573dec5ac841c6a569e967106856e16531ad7de964f",
+  "positive_class": 1,
+  "threshold": 0.6456206296695547,
+  "scikit_learn": "1.9.0",
+  "raw_features": 32,
+  "transformed_features": 400
+}

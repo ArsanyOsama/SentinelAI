@@ -45,7 +45,7 @@ st.markdown(
       }
     </style>
     <header class="sentinel-hero">
-      <p class="preview-label">Course project preview</p>
+      <p class="preview-label">Network flow triage</p>
       <h1>SentinelAI</h1>
       <p>Inspect a network flow, see how the pipeline transforms it, and review the model’s reasons for flagging it.</p>
     </header>

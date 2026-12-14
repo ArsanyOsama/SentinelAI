@@ -1,5 +1,7 @@
 # Final project readiness assessment
 
+The [v1.0 release audit](RELEASE.md) records the current implementation, tests and remaining acceptance items. The assessment below records the Phase 0 baseline and the broader handbook milestones.
+
 The submission has an executed UNSW modeling workflow, a tested model reload from Task 3 and a public Phase 0 dashboard. The starter demonstrates local and global explanations, and the clean-checkout scoring test reproduced the synthetic flow's reference score with the approved artifact. The final release still needs case-level error and reliability analysis, explanations for representative errors, and a demonstrated analyst workflow from scoring through review. The handbook's larger research program has separate completion criteria.
 
 ## Task sheets

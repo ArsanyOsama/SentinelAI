@@ -1,0 +1,103 @@
+{
+  "design": "Fixed seed 42; fit subset from folds 1\u20132; validation subset from fold 0; 40 trees",
+  "fit_rows": 40000,
+  "validation_rows": 8000,
+  "validation_attacks": 313,
+  "removed_features": [
+    "cat_dst_known_port",
+    "cat_dst_port_band",
+    "cat_src_port_band",
+    "client_tcp_ack",
+    "client_tcp_cwr",
+    "client_tcp_ece",
+    "client_tcp_fin",
+    "client_tcp_psh",
+    "client_tcp_rst",
+    "client_tcp_syn",
+    "client_tcp_urg",
+    "log1p_in_mean_packet_bytes",
+    "log1p_out_byte_share",
+    "log1p_out_in_byte_ratio",
+    "log1p_out_mean_packet_bytes",
+    "log1p_retrans_in_byte_fraction",
+    "log1p_retrans_out_byte_fraction",
+    "log1p_total_bytes",
+    "log1p_total_packets",
+    "no_in_packets",
+    "no_out_bytes",
+    "no_out_packets",
+    "packet_balance",
+    "server_tcp_ack",
+    "server_tcp_cwr",
+    "server_tcp_ece",
+    "server_tcp_fin",
+    "server_tcp_psh",
+    "server_tcp_rst",
+    "server_tcp_syn",
+    "server_tcp_urg",
+    "tcp_ack",
+    "tcp_cwr",
+    "tcp_ece",
+    "tcp_fin",
+    "tcp_psh",
+    "tcp_rst",
+    "tcp_syn",
+    "tcp_urg"
+  ],
+  "results": [
+    {
+      "variant": "Full engineering",
+      "validation_ap": 0.9713518916406396,
+      "fit_and_score_seconds": 7.525255600001401
+    },
+    {
+      "variant": "Reduced engineering",
+      "validation_ap": 0.9669838447716624,
+      "fit_and_score_seconds": 5.658484300001874
+    }
+  ],
+  "permutation_sample_rows": 2000,
+  "permutation_repeats": 2,
+  "validation_permutation": [
+    {
+      "raw_feature": "OUT_PKTS",
+      "mean_ap_drop": 0.031398478507365046,
+      "std_ap_drop": 0.018976707443080387
+    },
+    {
+      "raw_feature": "OUT_BYTES",
+      "mean_ap_drop": 0.024333018367592885,
+      "std_ap_drop": 0.0029398396800167093
+    },
+    {
+      "raw_feature": "L4_DST_PORT",
+      "mean_ap_drop": 0.014960300241585844,
+      "std_ap_drop": 0.0006022378922773686
+    },
+    {
+      "raw_feature": "SHORTEST_FLOW_PKT",
+      "mean_ap_drop": 0.014852821480440648,
+      "std_ap_drop": 6.402350339118623e-05
+    },
+    {
+      "raw_feature": "MIN_TTL",
+      "mean_ap_drop": 0.008333476524047756,
+      "std_ap_drop": 0.0003561317380042506
+    },
+    {
+      "raw_feature": "IN_PKTS",
+      "mean_ap_drop": 0.0043063853273918595,
+      "std_ap_drop": 0.0030928444803785538
+    },
+    {
+      "raw_feature": "TCP_WIN_MAX_OUT",
+      "mean_ap_drop": 0.003861008621685147,
+      "std_ap_drop": 0.000977464209199863
+    },
+    {
+      "raw_feature": "TCP_WIN_MAX_IN",
+      "mean_ap_drop": 0.0024290624230838276,
+      "std_ap_drop": 0.004171767819872496
+    }
+  ]
+}

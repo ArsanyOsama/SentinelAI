@@ -8,6 +8,8 @@ The current benchmark is **NF-UNSW-NB15-v2**. The selected Random Forest was fit
 
 [Open the public SentinelAI dashboard](https://sentinelai-arsanyosama.streamlit.app/) to inspect the worked flow, feature pipeline and reference benchmark.
 
+The public dashboard is the hosted preview. The v1.0 release candidate adds local single-flow and batch scoring, a review queue, evidence reports, reliability analysis and a master defense notebook. [Release audit](docs/RELEASE.md)
+
 Install Python 3.11 or 3.12 and run these commands from the repository root:
 
 ```powershell
@@ -25,7 +27,7 @@ The public deployment uses branch `main`, the root `streamlit_app.py` entry poin
 | Path | Purpose |
 |---|---|
 | `streamlit_app.py`, `sentinelai/` | Starter interface and input validation |
-| `reproduction/` | Output-free Task 1–3 notebook code and helpers |
+| `SentinelAI_Master_Defense.ipynb`, `reproduction/` | Defense notebook, original Task 1–3 source and reproduction helpers |
 | `data/` | Feature contract and synthetic example |
 | `reports/` | Small benchmark summaries and course checklist evidence |
 | `docs/` | Readiness assessment, phased checklist, and reproduction guide |

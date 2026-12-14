@@ -9,3 +9,9 @@ The bundled notebooks contain source cells without saved outputs. The completed 
 5. Put the original `winner.joblib` obtained through the approved course/team workspace in the ignored `artifacts/` directory for app scoring. Preserve `reproduction/task2/task2_tools.py` for the custom transformer. The app checks the known model fingerprint before deserializing.
 
 The app requirements cover the starter. Set up a separate environment for notebook runtime dependencies and use the version pins and runtime records in each experiment.
+
+## Release candidate checks
+
+Open `SentinelAI_Master_Defense.ipynb` with Jupyter launched from the repository root. The default mode loads saved reports and uses the verified model when `SENTINELAI_MODEL_PATH` points to it. The full reproduction path opens the original notebooks and leaves fitting under explicit operator control. `SENTINELAI_PRIVATE_CASES` can point to the private, row-level case file.
+
+Use `python scripts/smoke_app.py` from the repository root to check the preview, or `python scripts/smoke_app.py --with-model` with the approved artifact provisioned. `python scripts/audit_holdout.py --help` describes the frozen replay and the optional `--predictions` and `--raw-csv` checks. Keep the output directory private. Only reviewed aggregate reports belong under `reports/`.

@@ -4,6 +4,7 @@ __pycache__/
 .env*
 .streamlit/secrets.toml
 artifacts/
+private/
 data/raw/
 data/processed/
 **/outputs/

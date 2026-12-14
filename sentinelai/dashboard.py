@@ -23,20 +23,39 @@ def open_section(label, section, primary=False):
               on_click=lambda: st.session_state.update(workspace=section))
 
 
+def review_decision(score, threshold):
+    return "Flagged for review" if score >= threshold else "Below review threshold"
+
+
 def score_comparison(score, threshold):
-    data = pd.DataFrame({"value": [score, threshold], "marker": ["Attack score", "Review threshold"]})
-    axis = alt.X("value:Q", title=None, scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(tickCount=5))
-    base = alt.Chart(data).encode(x=axis)
-    rule = base.transform_filter(alt.datum.marker == "Review threshold").mark_rule(
-        strokeDash=[4, 3], strokeWidth=2, color="#e6ad62")
-    point = base.transform_filter(alt.datum.marker == "Attack score").mark_point(
-        filled=True, color="#72dccc", size=130).encode(y=alt.value(18))
-    st.altair_chart((rule + point).properties(height=36), width="stretch")
-    direction = "above" if score >= threshold else "below"
+    axis = alt.X("value:Q", title=None, scale=alt.Scale(domain=[0, 1], nice=False),
+                 axis=alt.Axis(values=[0, .25, .5, .75, 1], format=".2~f"))
+    line = alt.Chart(pd.DataFrame({"value": [threshold]})).mark_rule(
+        color="#f5bf75", strokeWidth=3, strokeDash=[5, 3]
+    ).encode(x=axis, y=alt.value(3), y2=alt.value(30),
+             tooltip=alt.Tooltip("value:Q", title="Threshold", format=".4f"))
+    point = alt.Chart(pd.DataFrame({"value": [score]})).mark_circle(
+        color="#79e4d1", stroke="#0a1527", strokeWidth=2, size=210
+    ).encode(x=axis, y=alt.value(16), tooltip=alt.Tooltip("value:Q", title="Attack score", format=".4f"))
+    st.altair_chart((line + point).properties(height=56), width="stretch")
+    st.caption(f"● Attack score {score:.4f} · Dashed line marks review threshold {threshold:.4f}.")
     if score == threshold:
-        st.caption(f"Score meets the {threshold:.4f} review threshold.")
+        st.caption("The score meets the review threshold.")
     else:
-        st.caption(f"Score is {abs(score - threshold):.4f} {direction} the {threshold:.4f} review threshold.")
+        direction = "above" if score > threshold else "below"
+        st.caption(f"The score is {abs(score - threshold):.4f} {direction} the review threshold.")
+
+
+def protocol_label(value):
+    if pd.isna(value):
+        return "Unavailable"
+    number = int(value)
+    name = {1: "ICMP", 6: "TCP", 17: "UDP", 58: "ICMPv6"}.get(number)
+    return f"{name} ({number})" if name else f"IP protocol {number}"
+
+
+def port_label(value):
+    return "Unavailable" if pd.isna(value) else f"{int(value)}"
 
 
 def display_name(name):
@@ -62,14 +81,16 @@ def inspect_flow(row, score, threshold, evidence):
         a, b, c = st.columns(3)
         a.metric("Total bytes", f"{row['IN_BYTES'] + row['OUT_BYTES']:,.0f}")
         b.metric("Total packets", f"{row['IN_PKTS'] + row['OUT_PKTS']:,.0f}")
-        c.metric("Minimum TTL", f"{row['MIN_TTL']:g}")
-        st.write(f"Protocol **{row['PROTOCOL']:g}** · Source port **{row['L4_SRC_PORT']:g}** · "
-                 f"Destination port **{row['L4_DST_PORT']:g}**")
+        c.metric("Minimum IP time to live", port_label(row["MIN_TTL"]))
+        st.write(f"**{protocol_label(row['PROTOCOL'])}** · Source port **{port_label(row['L4_SRC_PORT'])}** · "
+                 f"Destination port **{port_label(row['L4_DST_PORT'])}**")
+        if row["L4_DST_PORT"] == 443:
+            st.caption("Port 443 is commonly associated with HTTPS. The port alone cannot confirm the application protocol.")
         with st.expander("Inspect all 32 source fields"):
             st.dataframe(row.rename("Value").to_frame(), width="stretch")
     with right:
         st.subheader("Model decision")
-        label = "Flagged for review" if score >= threshold else "Benign prediction"
+        label = review_decision(score, threshold)
         st.metric(label, f"{score:.4f}", help="Uncalibrated attack score from the reference Random Forest.")
         score_comparison(score, threshold)
         if score >= threshold:
@@ -207,7 +228,9 @@ def review_queue(model):
     if visible.empty:
         st.caption("No flows crossed the review threshold. Turn off the filter to inspect all scored flows.")
         return
-    st.dataframe(visible[["input_row", "attack_score", "triage_label"]], hide_index=True, width="stretch")
+    queue = visible[["input_row", "attack_score"]].copy()
+    queue["Review status"] = visible["predicted_label"].map({1: "Flagged for review", 0: "Below review threshold"})
+    st.dataframe(queue, hide_index=True, width="stretch")
     index = st.selectbox("Select a flow", visible.index, format_func=lambda i: f"Input row {scores.loc[i, 'input_row']}")
     prediction = scores.loc[index]
     case_id = prediction.flow_id
@@ -216,7 +239,7 @@ def review_queue(model):
     choices = ["Unreviewed", "Needs investigation", "Closed after review"]
     with st.container(border=True):
         st.markdown("**Model finding**")
-        st.write(f"{prediction.triage_label} · score {prediction.attack_score:.4f}")
+        st.write(review_decision(prediction.attack_score, prediction.decision_threshold))
         score_comparison(prediction.attack_score, prediction.decision_threshold)
         st.markdown("**Independent verification**")
         st.write("Compare the flow with the asset’s expected services and check exporter or endpoint logs. A flow record supplies neither packet contents nor a verified incident outcome.")
@@ -309,6 +332,46 @@ def model_intelligence(base, report, demo):
             st.dataframe(pd.DataFrame(check["validation_permutation"]), hide_index=True)
 
 
+def overview(report, model_available):
+    st.title("Network-flow triage")
+    status = "Verified model ready for live scoring." if model_available else "Public preview uses recorded synthetic results."
+    st.write(status + " Inspect the evidence behind each model decision and record an analyst review.")
+    action, single, batch = st.columns([1.3, 1, 1])
+    with action:
+        open_section("Open guided investigation", "Guided demo", primary=True)
+    if model_available:
+        with single:
+            open_section("Score a flow", "Flow analyzer")
+        with batch:
+            open_section("Score a batch", "Batch analysis")
+
+    st.subheader("Historical holdout")
+    flagged = report["tp"] + report["fp"]
+    below = report["tn"] + report["fn"]
+    st.caption(f"{report['rows']:,} reserved NF-UNSW-NB15-v2 flows · fixed threshold · same-source evaluation")
+    left, middle, right = st.columns(3)
+    left.metric("Flagged for review", f"{flagged:,}")
+    middle.metric("Below review threshold", f"{below:,}")
+    right.metric("Labeled attacks flagged", f"{report['tp']:,} / {report['attacks']:,}")
+    st.caption(f"Flagged · {report['tp']:,} labeled attacks and {report['fp']:,} labeled benign flows. "
+               f"Below threshold · {report['fn']:,} labeled attacks and {report['tn']:,} labeled benign flows.")
+    open_section("View model assurance", "Model assurance")
+
+    if model_available:
+        st.subheader("Current session")
+        cases = [st.session_state.get(key) for key in ("manual_case", "flow_batch")]
+        scored = sum(len(case[1]) for case in cases if case is not None)
+        session_flags = sum(int(case[1]["predicted_label"].sum()) for case in cases if case is not None)
+        if scored:
+            st.write(f"{scored:,} flows scored · {session_flags:,} flagged for review.")
+            open_section("Open review queue", "Review queue")
+        else:
+            st.caption("Scored flows and review counts appear here after a submission.")
+    with st.expander("Estimate daily review workload"):
+        workload_simulator(report)
+    st.link_button("Source and research", "https://github.com/ArsanyOsama/SentinelAI/tree/release/v1.0")
+
+
 def dashboard(base, artifact_path, report, contract, build):
     columns = contract["source_input_columns"]
     example = json.loads((base / "data/synthetic_examples.json").read_text())
@@ -337,26 +400,7 @@ def dashboard(base, artifact_path, report, contract, build):
     if model_error:
         st.warning("Live scoring is unavailable because the model could not be verified. Guided examples use recorded results.")
     if section == "Overview":
-        st.title("Network-flow triage")
-        st.write("Review network-flow scores and inspect the evidence behind each model decision.")
-        with st.container(border=True):
-            st.markdown("**Start an investigation**")
-            st.caption("Inspect the input, see how the model scored it, then record a review and export the findings.")
-            open_section("Open guided investigation", "Guided demo", primary=True)
-            if model is not None:
-                open_section("Score a flow", "Flow analyzer")
-                open_section("Score a batch", "Batch analysis")
-            else:
-                st.caption("Public preview · recorded synthetic results. Live scoring requires a verified model on the host.")
-        st.subheader("Holdout benchmark")
-        recall, false_alerts = st.columns(2)
-        recall.metric("Labeled attacks flagged", f"{report['tp']:,} / {report['attacks']:,}")
-        false_alerts.metric("Benign flows flagged", f"{report['fp']:,} / {report['fp']+report['tn']:,}")
-        st.caption(f"Measured on {report['rows']:,} reserved NF-UNSW-NB15-v2 flows. Open Model assurance for reliability, errors and evaluation limits.")
-        open_section("View model assurance", "Model assurance")
-        with st.expander("Estimate daily review workload"):
-            workload_simulator(report)
-        st.link_button("Source and research", "https://github.com/ArsanyOsama/SentinelAI/tree/release/v1.0")
+        overview(report, model is not None)
     elif section == "Guided demo":
         guided_demo(base, model, columns, inspect_flow, allow_private_cases=local_model)
     elif section == "Flow analyzer":

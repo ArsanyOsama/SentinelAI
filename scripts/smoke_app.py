@@ -55,13 +55,19 @@ def main():
     app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
     assert not app.exception
     assert any(metric.label == "Flows flagged for review" for metric in app.metric)
-    assert any("UX.2.1" in item.value for item in app.caption)
+    assert any("UX.2.2" in item.value for item in app.caption)
     next(button for button in app.button if button.label == "Open guided investigation").click().run()
     assert not app.exception and app.radio(key="workspace").value == "Guided demo"
     assert any("Passed validation" in item.value for item in app.success)
+    assert any(metric.label == "Below review threshold" for metric in app.metric)
+    assert any("below the review threshold" in item.value for item in app.caption)
+    assert any("TCP (6)" in item.value for item in app.markdown)
+    assert any("Dashed line marks review threshold" in item.value for item in app.caption)
     selector = next(widget for widget in app.selectbox if widget.label == "Case to investigate")
     selector.select("One-way UDP flow").run()
     assert any(metric.label == "Flagged for review" for metric in app.metric)
+    assert any("above the review threshold" in item.value for item in app.caption)
+    assert any("UDP (17)" in item.value for item in app.markdown)
     assert any("Download guided evidence report" in widget.label for widget in app.get("download_button"))
     if args.with_model and os.getenv("SENTINELAI_PRIVATE_CASES"):
         for choice, label in [("Correct alert · labeled attack", "Attack"), ("Correct pass · labeled benign", "Benign"),

@@ -14,4 +14,4 @@ CONTRACT = json.loads((BASE / "data" / "feature_contract.json").read_text(encodi
 
 st.set_page_config(page_title="SentinelAI", layout="wide", initial_sidebar_state="auto")
 
-dashboard(BASE, ARTIFACT, REPORT, CONTRACT, "v1.0 · UX.2.1")
+dashboard(BASE, ARTIFACT, REPORT, CONTRACT, "v1.0 · UX.2.2")

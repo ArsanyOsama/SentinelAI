@@ -20,6 +20,7 @@ DECISIONS = {
 
 def guided_demo(base, model, columns, show_flow, allow_private_cases=False):
     st.title("Guided investigation")
+    st.caption("1  Validate input  /  2  Inspect preparation and model evidence  /  3  Review and export")
     collection = json.loads((base / "data/guided_examples.json").read_text(encoding="utf-8"))
     if collection["model_sha256"] != MANIFEST["sha256"]:
         st.error("The demo cases belong to a different model version.")
@@ -51,12 +52,14 @@ def guided_demo(base, model, columns, show_flow, allow_private_cases=False):
         return
 
     origin = "Live inference from the verified model" if model is not None else "Recorded inference from the verified model"
+    st.markdown("**1. Input validation**")
     st.success(f"Passed validation · {len(columns)} compatible fields")
     st.caption(origin)
     score, threshold = evidence["score"], MANIFEST["threshold"]
+    st.markdown("**2. Prepared flow and model evidence**")
     show_flow(rows.iloc[0], score, threshold, evidence)
 
-    st.subheader("Investigation and evidence export")
+    st.subheader("3. Analyst review and export")
     if benchmark_case:
         st.write(f"**Benchmark label** · {'Attack' if benchmark_case['label'] == 1 else 'Benign'}")
     st.write("**Analyst check** · Compare the flow with expected services and independent exporter or endpoint logs.")

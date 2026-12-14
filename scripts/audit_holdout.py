@@ -61,14 +61,17 @@ def audit(args):
         else:
             np.testing.assert_equal(value, reference[key], err_msg=key)
     mode = "Replayed from the verified fitted model and frozen holdout"
+    prediction_sha = None
     if args.predictions:
         with np.load(args.predictions, allow_pickle=False) as saved:
-            assert json.loads(saved["metrics"].item())["model_sha256"] == reference["model_sha256"]
+            if json.loads(saved["metrics"].item())["model_sha256"] != reference["model_sha256"]:
+                raise ValueError("This prediction checkpoint belongs to a different model.")
             np.testing.assert_array_equal(saved["offsets"], offsets)
             np.testing.assert_array_equal(saved["labels"], labels)
             np.testing.assert_array_equal(saved["predicted_labels"], decisions)
             np.testing.assert_allclose(saved["probabilities"], scores, rtol=1e-8, atol=1e-10)
         mode = "Original Task 3 prediction file checked against the frozen replay"
+        prediction_sha = digest(args.predictions)
     replay = pd.read_csv(ROOT / "reports/reload_check.csv")
     indexed = pd.DataFrame({"score": scores, "decision": decisions}, index=offsets)
     checks = indexed.loc[replay["source_row_offset"]]
@@ -86,6 +89,7 @@ def audit(args):
     protocol = results.groupby(["protocol", "outcome"], dropna=False).size().unstack(fill_value=0)
     protocol["support"] = protocol.sum(axis=1)
     summary = {"provenance": mode, "model_sha256": reference["model_sha256"],
+               "prediction_sha256": prediction_sha, "raw_source_sha256": contract["source_sha256"],
                "threshold": threshold, "rows": len(x), "metrics": metrics,
                "brier_score": brier_score_loss(labels, scores), "five_row_replay": "passed",
                "reliability": reliability.reset_index().to_dict("records"),

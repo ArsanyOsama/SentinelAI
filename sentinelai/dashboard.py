@@ -6,6 +6,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from sentinelai.demo import guided_demo, workload_simulator
 from sentinelai.inference import MANIFEST, explain_flow, load_verified, score_batch
 from sentinelai.investigation import csv_text, report_text
 from sentinelai.validation import read_batch, validate
@@ -14,6 +15,17 @@ from sentinelai.validation import read_batch, validate
 def display_name(name):
     branch, _, label = name.partition("__")
     return label or branch
+
+
+def readable_feature(name):
+    label = display_name(name)
+    friendly = {"MIN_TTL": "Minimum IP time to live", "MAX_TTL": "Maximum IP time to live",
+                "NUM_PKTS_UP_TO_128_BYTES": "Packets up to 128 bytes", "total_bytes": "Total bytes",
+                "out_mean_packet_bytes": "Average outgoing packet size", "packet_balance": "Packet direction balance",
+                "tcp_psh": "TCP push flag", "cat_protocol_17": "UDP protocol indicator",
+                "cat_dst_port_band": "Destination port range", "cat_protocol": "IP protocol category"}
+    plain = label.removeprefix("log1p_")
+    return friendly.get(plain, plain.replace("_", " ").capitalize())
 
 
 def inspect_flow(row, score, threshold, evidence):
@@ -35,7 +47,7 @@ def inspect_flow(row, score, threshold, evidence):
         st.progress(float(score), text=f"Attack score · Review threshold {threshold:.4f}")
         if score >= threshold:
             st.warning("Review this flow against independent traffic or endpoint evidence.")
-        st.caption("The score describes the model’s assessment of this flow. An analyst decides whether to investigate.")
+        st.caption("The model compares this flow with patterns learned from the benchmark. An analyst decides whether to investigate.")
     st.subheader("How the pipeline prepared this flow")
     a, b, c = st.columns(3)
     a.markdown("**Validate · 32 fields**\n\nCheck schema, numeric types, ranges and missing values.")
@@ -43,18 +55,30 @@ def inspect_flow(row, score, threshold, evidence):
     c.markdown(f"**Transform · {evidence['transformed_width']} columns**\n\nApply the fitted imputer, scaler and one-hot encoder.")
     examples = pd.Series(evidence["engineered_examples"], name="Engineered value")
     with st.expander("See engineered values for this flow"):
+        st.write("The preparation adds flow totals, direction ratios and protocol indicators. Learned preprocessing applies the saved training medians, scale and categories.")
         st.dataframe(examples.to_frame(), width="stretch")
     st.subheader("What moved the score")
     effects = pd.DataFrame(evidence["contributions"])
     if not effects.empty:
-        effects["feature"] = effects["feature"].map(display_name)
-        effects["effect"] *= 100
-        st.bar_chart(effects, x="feature", y="effect", horizontal=True,
-                     x_label="Change in attack score (percentage points)", color="#72dccc")
+        effects["Signal"] = effects["feature"].map(readable_feature)
+        effects["Score change (points)"] = effects["effect"] * 100
+        effects["Direction"] = effects["effect"].map(lambda value: "Raised score" if value > 0 else "Lowered score")
+        strongest = effects.iloc[0]
+        st.write(f"**{strongest['Signal']}** {'raised' if strongest['effect'] > 0 else 'lowered'} the score most for this flow.")
+        chart = alt.Chart(effects).mark_bar().encode(
+            x="Score change (points):Q", y=alt.Y("Signal:N", sort=effects["Signal"].tolist()),
+            color=alt.Color("Direction:N", scale=alt.Scale(domain=["Raised score", "Lowered score"], range=["#e6ad62", "#72dccc"])),
+            tooltip=["Signal", "Score change (points)", "feature"],
+        )
+        st.altair_chart(chart, width="stretch")
+        with st.expander("Exact tree-path contribution values"):
+            st.dataframe(effects[["feature", "effect"]], hide_index=True, width="stretch")
+            if "remaining_effect" in evidence:
+                st.write(f"Starting score {evidence['baseline']:.6f} · remaining effects {evidence['remaining_effect']:+.6f}")
     st.caption(
         f"Starting score across forest roots: {evidence['baseline']:.4f}. "
         "These are the largest signed changes along the trees’ paths. "
-        "All path contributions together reconcile to the final score. They describe the model, not the cause of an attack."
+        "Together, the path contributions explain how the fitted model reached this score."
     )
 
 
@@ -169,7 +193,11 @@ def review_queue(model):
     except ValueError:
         st.error("The explanation could not be verified for this flow.")
         return
-    with st.expander("Investigation report", expanded=True):
+    st.markdown("**Model prediction**")
+    st.write(f"{prediction.triage_label} · Score {prediction.attack_score:.4f} · Threshold {prediction.decision_threshold:.4f}")
+    st.markdown("**Evidence and uncertainty**")
+    st.caption("A flow record can support triage. Confirm suspicious behavior using independent network or endpoint evidence.")
+    with st.expander("Investigation report with evidence IDs"):
         st.text(report)
     st.download_button("Export investigation report", report, file_name="sentinelai_case.txt", mime="text/plain")
     reviewed = scores.loc[scores["flow_id"].isin(reviews)].copy()
@@ -188,11 +216,27 @@ def model_intelligence(base, report, demo):
     middle.metric("Attack recall", f"{report['recall']:.2%}")
     right.metric("Attack precision", f"{report['precision']:.2%}")
     other.metric("False-positive rate", f"{report['false_positive_rate']:.3%}")
-    st.dataframe(pd.DataFrame([[report["tn"], report["fp"]], [report["fn"], report["tp"]]],
-                              index=["Actual benign", "Actual attack"],
-                              columns=["Predicted benign", "Predicted attack"]), width="stretch")
+    st.write(f"**{report['tp']:,}** attacks flagged · **{report['fn']:,}** attacks missed · **{report['fp']:,}** false alerts")
+    matrix = pd.DataFrame({"Actual": ["Benign", "Benign", "Attack", "Attack"],
+                           "Decision": ["Below threshold", "Flagged", "Below threshold", "Flagged"],
+                           "Count": [report[k] for k in ("tn", "fp", "fn", "tp")],
+                           "Result": ["Correct", "Error", "Error", "Correct"]})
+    confusion = alt.Chart(matrix).encode(x=alt.X("Decision:N", title="Model decision"), y=alt.Y("Actual:N", title="Benchmark label"))
+    cells = confusion.mark_rect(cornerRadius=5).encode(
+        color=alt.Color("Result:N", scale=alt.Scale(domain=["Correct", "Error"], range=["#244e55", "#6d4c28"]), legend=None),
+        tooltip=["Actual", "Decision", "Count", "Result"],
+    )
+    counts = confusion.mark_text(color="#f4f8ff", fontSize=17).encode(text=alt.Text("Count:Q", format=","))
+    st.altair_chart((cells + counts).properties(height=155), width="stretch")
     with st.expander("Default and tuned model comparison"):
-        st.dataframe(pd.read_csv(base / "reports/default_vs_tuned.csv"), hide_index=True)
+        comparison = pd.read_csv(base / "reports/default_vs_tuned.csv")
+        ap = comparison.rename(columns={"cv_ap_default": "Default", "cv_ap_tuned": "Tuned"})
+        ap = ap.melt(id_vars="model", value_vars=["Default", "Tuned"], var_name="Configuration", value_name="Mean AP")
+        st.altair_chart(alt.Chart(ap).mark_point(filled=True, size=95).encode(
+            x=alt.X("Mean AP:Q", scale=alt.Scale(domain=[0.90, 1.0])), y="model:N", color="Configuration:N",
+            tooltip=["model", "Configuration", "Mean AP"],
+        ), width="stretch")
+        st.caption("Mean average precision across the three frozen validation folds. The horizontal axis starts at 0.90.")
     audit_file = base / "reports/holdout_audit.json"
     if audit_file.is_file():
         audit = json.loads(audit_file.read_text())
@@ -216,7 +260,7 @@ def model_intelligence(base, report, demo):
                 st.dataframe(pd.DataFrame(audit["attack_family_support"]), hide_index=True)
     st.subheader("Global feature importance")
     importance = pd.DataFrame(demo["global_importance"])
-    importance["feature"] = importance["feature"].map(display_name)
+    importance["feature"] = importance["feature"].map(readable_feature)
     st.bar_chart(importance, x="feature", y="importance", horizontal=True, color="#72dccc")
     st.caption("Impurity importance describes how fitted trees split. Correlated features can share importance. "
                "TTL patterns may reflect the benchmark's capture environment.")
@@ -239,26 +283,50 @@ def dashboard(base, artifact_path, report, contract):
             model = get_model(str(artifact_path), report["model_sha256"], tuple(columns))
         except (ValueError, OSError, TypeError, KeyError, ImportError, EOFError):
             st.error("The reference model could not be verified. Check the approved artifact and pinned environment.")
-    overview, flow, batch, review, benchmark, pipeline = st.tabs([
-        "Overview", "Flow analyzer", "Batch analysis", "Review queue", "Model intelligence", "Data & pipeline",
-    ])
-    with overview:
+    section = st.radio("Workspace", ["Overview", "Guided demo", "Flow analyzer", "Batch analysis", "Review queue",
+                                     "Model assurance", "Data & pipeline"], horizontal=True,
+                       key="workspace", label_visibility="collapsed")
+    st.divider()
+    if section == "Overview":
         st.subheader("Network-flow triage")
-        st.write("Inspect traffic measurements, classify flows and assemble evidence for analyst review.")
-        st.caption("Verified model available" if model is not None else "Preview mode · Saved synthetic evidence")
-        st.write("Open Flow analyzer to inspect one flow, or Batch analysis to download the CSV template. "
-                 "Model intelligence shows the held-out UNSW benchmark and reliability results.")
+        st.write("Security teams need to decide which network flows deserve review. SentinelAI scores flow summaries and shows which measurements influenced the decision.")
+        action, status = st.columns([2, 1])
+        with action:
+            st.button("Open guided investigation", type="primary",
+                      on_click=lambda: st.session_state.update(workspace="Guided demo"))
+            st.caption("Follow an example through validation, scoring, investigation and export.")
+        with status:
+            st.markdown("**Model availability**")
+            st.caption("Live inference · verified Task 3 model" if model else "Public preview · recorded synthetic results")
+        st.subheader("What the benchmark showed")
+        recall, false_alerts = st.columns(2)
+        recall.metric("Labeled attacks flagged", f"{report['tp']:,} / {report['attacks']:,}")
+        false_alerts.metric("Benign flows flagged", f"{report['fp']:,} / {report['fp']+report['tn']:,}")
+        st.caption(f"Measured on {report['rows']:,} reserved NF-UNSW-NB15-v2 flows. Open Model assurance for reliability, errors and evaluation limits.")
+        workload_simulator(report)
         st.link_button("Source and research", "https://github.com/ArsanyOsama/SentinelAI")
-        st.caption("Course research release. Evaluation covers reserved proxy groups from one dataset source.")
-    with flow:
+    elif section == "Guided demo":
+        guided_demo(base, model, columns, inspect_flow)
+    elif section == "Flow analyzer":
         flow_analyzer(model, columns, example, demo)
-    with batch:
+    elif section == "Batch analysis":
         batch_analysis(model, columns, example)
-    with review:
+    elif section == "Review queue":
         review_queue(model)
-    with benchmark:
-        model_intelligence(base, report, demo)
-    with pipeline:
+    elif section == "Model assurance":
+        science, checks = st.tabs(["Benchmark results", "Verification and limits"])
+        with checks:
+            st.subheader("Verification and scope")
+            st.write("**Scientific verification** · Frozen replay reconciled 250,000 original Task 3 predictions, the fixed threshold and five reload examples.")
+            st.write("**Software verification** · Local smoke tests cover validated scoring, malformed rows, report evidence, review isolation and exports.")
+            st.write("**Open checks** · Independent-network performance, score calibration and sustained cloud scoring remain unverified.")
+            st.caption("Single Windows process, Python 3.11.9. Warm batch repeats the same synthetic example. Measurements exclude browser and upload time.")
+            st.table(pd.DataFrame({"Measured item": ["Model file", "Verify and load", "Working set before / after load",
+                                                     "Single flow (cold)", "1,000 flows (warm)", "One explanation"],
+                                   "Local measurement": ["2.29 MB", "0.72 s", "145 / 171 MiB", "0.29 s", "0.25 s", "0.60 s"]}))
+        with science:
+            model_intelligence(base, report, demo)
+    else:
         st.subheader("From traffic measurements to a review decision")
         st.write("Task 1 checked source quality. Task 2 defined 32 raw fields and 66 row features. "
                  "Task 3 fitted preprocessing on training partitions, producing 400 model inputs in the winner.")

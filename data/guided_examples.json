@@ -1,0 +1,365 @@
+{
+  "model_sha256": "0b353fe7b497a7d1afb6a573dec5ac841c6a569e967106856e16531ad7de964f",
+  "examples": [
+    {
+      "name": "Small bidirectional TCP flow",
+      "flow": {
+        "IN_BYTES": 800,
+        "OUT_BYTES": 400,
+        "IN_PKTS": 5,
+        "OUT_PKTS": 4,
+        "MIN_TTL": 64,
+        "MAX_TTL": 64,
+        "LONGEST_FLOW_PKT": 200,
+        "SHORTEST_FLOW_PKT": 60,
+        "MIN_IP_PKT_LEN": 60,
+        "RETRANSMITTED_IN_BYTES": 0,
+        "RETRANSMITTED_IN_PKTS": 0,
+        "RETRANSMITTED_OUT_BYTES": 0,
+        "RETRANSMITTED_OUT_PKTS": 0,
+        "NUM_PKTS_UP_TO_128_BYTES": 0,
+        "NUM_PKTS_128_TO_256_BYTES": 0,
+        "NUM_PKTS_256_TO_512_BYTES": 0,
+        "NUM_PKTS_512_TO_1024_BYTES": 0,
+        "NUM_PKTS_1024_TO_1514_BYTES": 0,
+        "TCP_WIN_MAX_IN": 0,
+        "TCP_WIN_MAX_OUT": 0,
+        "DNS_TTL_ANSWER": 0,
+        "PROTOCOL": 6,
+        "L7_PROTO": 0,
+        "ICMP_TYPE": 0,
+        "ICMP_IPV4_TYPE": 0,
+        "DNS_QUERY_TYPE": 0,
+        "FTP_COMMAND_RET_CODE": 0,
+        "TCP_FLAGS": 24,
+        "CLIENT_TCP_FLAGS": 0,
+        "SERVER_TCP_FLAGS": 0,
+        "L4_SRC_PORT": 50001,
+        "L4_DST_PORT": 443
+      },
+      "evidence": {
+        "baseline": 0.04025999462685869,
+        "score": 0.44782987800805074,
+        "transformed_width": 400,
+        "contributions": [
+          {
+            "feature": "numeric__log1p_MIN_TTL",
+            "effect": 0.16817985095350438
+          },
+          {
+            "feature": "numeric__log1p_MAX_TTL",
+            "effect": 0.15034963541855156
+          },
+          {
+            "feature": "numeric__log1p_NUM_PKTS_UP_TO_128_BYTES",
+            "effect": 0.07453671481234124
+          },
+          {
+            "feature": "numeric__log1p_total_bytes",
+            "effect": 0.02486313026219598
+          },
+          {
+            "feature": "numeric__log1p_out_mean_packet_bytes",
+            "effect": 0.023866121670808944
+          },
+          {
+            "feature": "binary__tcp_psh",
+            "effect": -0.022713101040764724
+          },
+          {
+            "feature": "numeric__packet_balance",
+            "effect": 0.021893289778218823
+          },
+          {
+            "feature": "categorical__cat_protocol_17",
+            "effect": -0.0190394272199398
+          }
+        ],
+        "global_importance": [
+          {
+            "feature": "numeric__log1p_MIN_TTL",
+            "importance": 0.14031872159264497
+          },
+          {
+            "feature": "numeric__log1p_MIN_IP_PKT_LEN",
+            "importance": 0.12802208273449697
+          },
+          {
+            "feature": "numeric__log1p_MAX_TTL",
+            "importance": 0.10252216231339678
+          },
+          {
+            "feature": "numeric__log1p_SHORTEST_FLOW_PKT",
+            "importance": 0.06531292002045425
+          },
+          {
+            "feature": "numeric__log1p_out_byte_share",
+            "importance": 0.03459640807542003
+          },
+          {
+            "feature": "numeric__packet_balance",
+            "importance": 0.03186017842903089
+          },
+          {
+            "feature": "numeric__log1p_OUT_PKTS",
+            "importance": 0.02907899866412926
+          },
+          {
+            "feature": "numeric__log1p_NUM_PKTS_UP_TO_128_BYTES",
+            "importance": 0.02877499602496248
+          }
+        ],
+        "contribution_sum": 0.40756988338119227,
+        "remaining_effect": -0.014366331253724107,
+        "engineered_examples": {
+          "log1p_total_bytes": "7.0909098220799835",
+          "log1p_total_packets": "2.302585092994046",
+          "packet_balance": "0.1111111111111111",
+          "no_out_packets": "0.0",
+          "cat_protocol": "6",
+          "cat_dst_port_band": "well_known_0_1023"
+        }
+      }
+    },
+    {
+      "name": "Short one-way TCP flow",
+      "flow": {
+        "IN_BYTES": 60,
+        "OUT_BYTES": 0,
+        "IN_PKTS": 1,
+        "OUT_PKTS": 0,
+        "MIN_TTL": 254,
+        "MAX_TTL": 254,
+        "LONGEST_FLOW_PKT": 60,
+        "SHORTEST_FLOW_PKT": 60,
+        "MIN_IP_PKT_LEN": 60,
+        "RETRANSMITTED_IN_BYTES": 0,
+        "RETRANSMITTED_IN_PKTS": 0,
+        "RETRANSMITTED_OUT_BYTES": 0,
+        "RETRANSMITTED_OUT_PKTS": 0,
+        "NUM_PKTS_UP_TO_128_BYTES": 0,
+        "NUM_PKTS_128_TO_256_BYTES": 0,
+        "NUM_PKTS_256_TO_512_BYTES": 0,
+        "NUM_PKTS_512_TO_1024_BYTES": 0,
+        "NUM_PKTS_1024_TO_1514_BYTES": 0,
+        "TCP_WIN_MAX_IN": 0,
+        "TCP_WIN_MAX_OUT": 0,
+        "DNS_TTL_ANSWER": 0,
+        "PROTOCOL": 6,
+        "L7_PROTO": 0,
+        "ICMP_TYPE": 0,
+        "ICMP_IPV4_TYPE": 0,
+        "DNS_QUERY_TYPE": 0,
+        "FTP_COMMAND_RET_CODE": 0,
+        "TCP_FLAGS": 2,
+        "CLIENT_TCP_FLAGS": 0,
+        "SERVER_TCP_FLAGS": 0,
+        "L4_SRC_PORT": 50001,
+        "L4_DST_PORT": 443
+      },
+      "evidence": {
+        "baseline": 0.04025999462685869,
+        "score": 0.5323466378544183,
+        "transformed_width": 400,
+        "contributions": [
+          {
+            "feature": "numeric__log1p_MIN_TTL",
+            "effect": 0.11348695646795637
+          },
+          {
+            "feature": "numeric__log1p_MAX_TTL",
+            "effect": 0.08892862763343565
+          },
+          {
+            "feature": "categorical__cat_protocol_6",
+            "effect": -0.08768789949306292
+          },
+          {
+            "feature": "numeric__missingindicator_log1p_retrans_out_byte_fraction",
+            "effect": 0.053988593805342724
+          },
+          {
+            "feature": "numeric__log1p_out_byte_share",
+            "effect": 0.05241678360864565
+          },
+          {
+            "feature": "numeric__log1p_LONGEST_FLOW_PKT",
+            "effect": 0.049626686525845044
+          },
+          {
+            "feature": "numeric__log1p_OUT_PKTS",
+            "effect": 0.04920945607682218
+          },
+          {
+            "feature": "binary__tcp_syn",
+            "effect": -0.047716547364030595
+          }
+        ],
+        "global_importance": [
+          {
+            "feature": "numeric__log1p_MIN_TTL",
+            "importance": 0.14031872159264497
+          },
+          {
+            "feature": "numeric__log1p_MIN_IP_PKT_LEN",
+            "importance": 0.12802208273449697
+          },
+          {
+            "feature": "numeric__log1p_MAX_TTL",
+            "importance": 0.10252216231339678
+          },
+          {
+            "feature": "numeric__log1p_SHORTEST_FLOW_PKT",
+            "importance": 0.06531292002045425
+          },
+          {
+            "feature": "numeric__log1p_out_byte_share",
+            "importance": 0.03459640807542003
+          },
+          {
+            "feature": "numeric__packet_balance",
+            "importance": 0.03186017842903089
+          },
+          {
+            "feature": "numeric__log1p_OUT_PKTS",
+            "importance": 0.02907899866412926
+          },
+          {
+            "feature": "numeric__log1p_NUM_PKTS_UP_TO_128_BYTES",
+            "importance": 0.02877499602496248
+          }
+        ],
+        "contribution_sum": 0.49208664322755974,
+        "remaining_effect": 0.21983398596660558,
+        "engineered_examples": {
+          "log1p_total_bytes": "4.110873864173311",
+          "log1p_total_packets": "0.6931471805599453",
+          "packet_balance": "1.0",
+          "no_out_packets": "1.0",
+          "cat_protocol": "6",
+          "cat_dst_port_band": "well_known_0_1023"
+        }
+      }
+    },
+    {
+      "name": "One-way UDP flow",
+      "flow": {
+        "IN_BYTES": 19200,
+        "OUT_BYTES": 0,
+        "IN_PKTS": 128,
+        "OUT_PKTS": 0,
+        "MIN_TTL": 255,
+        "MAX_TTL": 255,
+        "LONGEST_FLOW_PKT": 200,
+        "SHORTEST_FLOW_PKT": 60,
+        "MIN_IP_PKT_LEN": 60,
+        "RETRANSMITTED_IN_BYTES": 0,
+        "RETRANSMITTED_IN_PKTS": 0,
+        "RETRANSMITTED_OUT_BYTES": 0,
+        "RETRANSMITTED_OUT_PKTS": 0,
+        "NUM_PKTS_UP_TO_128_BYTES": 0,
+        "NUM_PKTS_128_TO_256_BYTES": 0,
+        "NUM_PKTS_256_TO_512_BYTES": 0,
+        "NUM_PKTS_512_TO_1024_BYTES": 0,
+        "NUM_PKTS_1024_TO_1514_BYTES": 0,
+        "TCP_WIN_MAX_IN": 0,
+        "TCP_WIN_MAX_OUT": 0,
+        "DNS_TTL_ANSWER": 0,
+        "PROTOCOL": 17,
+        "L7_PROTO": 0,
+        "ICMP_TYPE": 0,
+        "ICMP_IPV4_TYPE": 0,
+        "DNS_QUERY_TYPE": 0,
+        "FTP_COMMAND_RET_CODE": 0,
+        "TCP_FLAGS": 0,
+        "CLIENT_TCP_FLAGS": 0,
+        "SERVER_TCP_FLAGS": 0,
+        "L4_SRC_PORT": 50001,
+        "L4_DST_PORT": 53
+      },
+      "evidence": {
+        "baseline": 0.04025999462685869,
+        "score": 0.7485275202055859,
+        "transformed_width": 400,
+        "contributions": [
+          {
+            "feature": "numeric__log1p_MIN_TTL",
+            "effect": 0.12772131870272038
+          },
+          {
+            "feature": "numeric__log1p_MAX_TTL",
+            "effect": 0.12542671694883584
+          },
+          {
+            "feature": "numeric__log1p_OUT_PKTS",
+            "effect": 0.05914973411723912
+          },
+          {
+            "feature": "numeric__missingindicator_log1p_retrans_out_byte_fraction",
+            "effect": 0.05713327107226609
+          },
+          {
+            "feature": "numeric__log1p_out_byte_share",
+            "effect": 0.051047855956283215
+          },
+          {
+            "feature": "numeric__log1p_NUM_PKTS_UP_TO_128_BYTES",
+            "effect": 0.04830373367234888
+          },
+          {
+            "feature": "numeric__packet_balance",
+            "effect": 0.04217061254816478
+          },
+          {
+            "feature": "categorical__cat_dst_known_port_port_53",
+            "effect": -0.04154329196574005
+          }
+        ],
+        "global_importance": [
+          {
+            "feature": "numeric__log1p_MIN_TTL",
+            "importance": 0.14031872159264497
+          },
+          {
+            "feature": "numeric__log1p_MIN_IP_PKT_LEN",
+            "importance": 0.12802208273449697
+          },
+          {
+            "feature": "numeric__log1p_MAX_TTL",
+            "importance": 0.10252216231339678
+          },
+          {
+            "feature": "numeric__log1p_SHORTEST_FLOW_PKT",
+            "importance": 0.06531292002045425
+          },
+          {
+            "feature": "numeric__log1p_out_byte_share",
+            "importance": 0.03459640807542003
+          },
+          {
+            "feature": "numeric__packet_balance",
+            "importance": 0.03186017842903089
+          },
+          {
+            "feature": "numeric__log1p_OUT_PKTS",
+            "importance": 0.02907899866412926
+          },
+          {
+            "feature": "numeric__log1p_NUM_PKTS_UP_TO_128_BYTES",
+            "importance": 0.02877499602496248
+          }
+        ],
+        "contribution_sum": 0.7082675255787273,
+        "remaining_effect": 0.23885757452660916,
+        "engineered_examples": {
+          "log1p_total_bytes": "9.862717639992917",
+          "log1p_total_packets": "4.859812404361672",
+          "packet_balance": "1.0",
+          "no_out_packets": "1.0",
+          "cat_protocol": "17",
+          "cat_dst_port_band": "well_known_0_1023"
+        }
+      }
+    }
+  ]
+}

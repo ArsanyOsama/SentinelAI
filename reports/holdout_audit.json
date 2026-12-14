@@ -1,5 +1,5 @@
 {
-  "provenance": "Replayed from the verified fitted model and frozen holdout",
+  "provenance": "Original Task 3 prediction file checked against the frozen replay",
   "model_sha256": "0b353fe7b497a7d1afb6a573dec5ac841c6a569e967106856e16531ad7de964f",
   "threshold": 0.6456206296695547,
   "rows": 250000,
@@ -1151,5 +1151,89 @@
       "TP": 4,
       "support": 4
     }
-  ]
+  ],
+  "attack_family_support": [
+    {
+      "family": "Analysis",
+      "FN": 25,
+      "FP": 0,
+      "TN": 0,
+      "TP": 168,
+      "support": 193
+    },
+    {
+      "family": "Backdoor",
+      "FN": 0,
+      "FP": 0,
+      "TN": 0,
+      "TP": 193,
+      "support": 193
+    },
+    {
+      "family": "Benign",
+      "FN": 0,
+      "FP": 501,
+      "TN": 240615,
+      "TP": 0,
+      "support": 241116
+    },
+    {
+      "family": "DoS",
+      "FN": 28,
+      "FP": 0,
+      "TN": 0,
+      "TP": 556,
+      "support": 584
+    },
+    {
+      "family": "Exploits",
+      "FN": 80,
+      "FP": 0,
+      "TN": 0,
+      "TP": 3362,
+      "support": 3442
+    },
+    {
+      "family": "Fuzzers",
+      "FN": 94,
+      "FP": 0,
+      "TN": 0,
+      "TP": 2237,
+      "support": 2331
+    },
+    {
+      "family": "Generic",
+      "FN": 5,
+      "FP": 0,
+      "TN": 0,
+      "TP": 568,
+      "support": 573
+    },
+    {
+      "family": "Reconnaissance",
+      "FN": 2,
+      "FP": 0,
+      "TN": 0,
+      "TP": 1391,
+      "support": 1393
+    },
+    {
+      "family": "Shellcode",
+      "FN": 0,
+      "FP": 0,
+      "TN": 0,
+      "TP": 156,
+      "support": 156
+    },
+    {
+      "family": "Worms",
+      "FN": 0,
+      "FP": 0,
+      "TN": 0,
+      "TP": 19,
+      "support": 19
+    }
+  ],
+  "prediction_sha256": "879bf9cc17b9fc0dec3d1474bd39927e6af966d2f0aa3a236a7cac267d93fb0e",
+  "raw_source_sha256": "05019e3ac8d55b3f074f9f042623bbbb1af2527b8b78558c69353ccb2ccefa3f"
 }

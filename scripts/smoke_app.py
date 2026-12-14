@@ -2,6 +2,7 @@
 from pathlib import Path
 import argparse
 import json
+import os
 import sys
 
 import pandas as pd
@@ -11,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from sentinelai.investigation import csv_text
 from sentinelai.validation import read_batch, validate
+from sentinelai.demo import estimate_workload
 
 
 def main():
@@ -40,6 +42,8 @@ def main():
     assert rows.index.tolist() == [1] and rows.iloc[0]["PROTOCOL"] == 253
     assert errors["Row"].tolist() == [2] and "L4_DST_PORT" in errors.iloc[0]["Issue"]
     assert csv_text("  =1+2\n") == "'=1+2"
+    assert estimate_workload(1000, 0, .9, .01) == {"detected": 0, "false_alerts": 10, "missed": 0, "review_load": 10}
+    assert estimate_workload(1000, 1, .9, .01)["review_load"] == 900
     for content in (b"", example.iloc[:0].to_csv(index=False).encode(), b"\xff"):
         try:
             read_batch(content, columns)
@@ -49,20 +53,37 @@ def main():
 
     app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
     assert not app.exception
-    assert len(app.tabs) == 6
+    assert any(metric.label == "Flows flagged for review" for metric in app.metric)
+    next(button for button in app.button if button.label == "Open guided investigation").click().run()
+    assert not app.exception and app.radio(key="workspace").value == "Guided demo"
+    assert any("Passed validation" in item.value for item in app.success)
+    selector = next(widget for widget in app.selectbox if widget.label == "Case to investigate")
+    selector.select("One-way UDP flow").run()
+    assert any(metric.label == "Flagged for review" for metric in app.metric)
+    assert any("Download guided evidence report" in widget.label for widget in app.get("download_button"))
+    if args.with_model and os.getenv("SENTINELAI_PRIVATE_CASES"):
+        for choice, label in [("Correct alert · labeled attack", "Attack"), ("Correct pass · labeled benign", "Benign"),
+                              ("False alert · labeled benign", "Benign"), ("Missed attack · labeled attack", "Attack")]:
+            app.selectbox[0].select(choice).run()
+            assert not app.exception and not app.error
+            assert any(f"**Benchmark label** · {label}" == item.value for item in app.markdown)
+    else:
+        assert not any("labeled" in choice for choice in selector.options)
+    app.radio(key="workspace").set_value("Model assurance").run()
+    assert not app.exception
     assert any(metric.label == "Average precision" for metric in app.metric)
     if args.with_model:
         from sentinelai.inference import load_verified, score_batch
 
-        read_json = lambda name: json.loads((ROOT / name).read_text())
-        import os
         artifact = Path(os.environ.get("SENTINELAI_MODEL_PATH", ROOT / "artifacts/winner.joblib"))
-        manifest = read_json("data/model_manifest.json")
+        manifest = json.loads((ROOT / "data/model_manifest.json").read_text())
         model = load_verified(artifact, manifest["sha256"], columns)
         assert score_batch(model, rows)["attack_score"].between(0, 1).all()
+        app.radio(key="workspace").set_value("Flow analyzer").run()
         next(button for button in app.button if button.label == "Score flow").click().run()
         assert not app.exception and not app.error
         assert any("Last scored values" == item.value for item in app.caption)
+        app.radio(key="workspace").set_value("Batch analysis").run()
         app.checkbox(key="sample_mode").set_value(True).run()
         next(button for button in app.button if button.label == "Score flows").click().run()
         assert not app.exception and not app.error
@@ -71,6 +92,7 @@ def main():
         assert scored["triage_label"].isin(["Flagged for review", "Benign prediction"]).all()
         demo = json.loads((ROOT / "data/reference_demo.json").read_text())
         assert abs(scored.iloc[0]["attack_score"] - demo["score"]) < 1e-8
+        app.radio(key="workspace").set_value("Review queue").run()
         app.toggle[0].set_value(False).run()
         assert not app.exception and not app.error
         assert any(scored.iloc[0]["flow_id"] in item.value for item in app.text)
@@ -80,12 +102,17 @@ def main():
         next(button for button in app.button if button.label == "Save review").click().run()
         assert any("Human review: Needs investigation" in item.value for item in app.text)
         fresh = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
+        fresh.radio(key="workspace").set_value("Review queue").run()
         assert not fresh.exception
+        assert any("Score a flow or CSV" in item.value for item in fresh.caption)
         assert not any("Check source flow records" in item.value for item in fresh.text)
+        app.radio(key="workspace").set_value("Batch analysis").run()
         next(button for button in app.button if button.label == "Clear batch and reviews").click().run()
+        app.radio(key="workspace").set_value("Review queue").run()
         assert not any("Check source flow records" in item.value for item in app.text)
         print("Passed: reference model scored the synthetic flow in Streamlit.")
     else:
+        app.radio(key="workspace").set_value("Flow analyzer").run()
         assert len(app.info) == 1 and "saved result" in app.info[0].value
         print("Passed: the preview shows a scored example and explanation without a model artifact.")
     print("Passed: input contract, partial rejection, missing value, unknown code, malformed CSV and export notes.")

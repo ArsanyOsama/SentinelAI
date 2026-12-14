@@ -1,5 +1,9 @@
 # SentinelAI
 
+![SentinelAI UX.2.1 desktop overview](docs/screenshots/after-desktop.jpg)
+
+Compare the previous [desktop](docs/screenshots/before-desktop.jpg) and [phone](docs/screenshots/before-mobile.jpg) layouts with the redesigned [phone overview](docs/screenshots/after-mobile.jpg). The before images show the hosted baseline. The after images show build UX.2.1 in a local browser running in recorded-preview mode.
+
 SentinelAI helps security analysts prioritize network flows for review. It classifies a flow as benign or attack-labelled, using network measurements rather than addresses or ground-truth attack names as inputs.
 
 The current benchmark is **NF-UNSW-NB15-v2**. The selected Random Forest was fitted on **2,140,275** eligible flows and scored on **250,000** reserved same-source flows. At the validation-selected threshold, it caught **8,650** attacks, missed **234** and raised **501** false alerts. See the [official dataset page](https://www.cyber.uq.edu.au/node/824) and [assessment](docs/ASSESSMENT.md).
@@ -28,7 +32,7 @@ python -m venv .venv
 
 The local address is `http://localhost:8501`. The guide shows raw measurements, selected engineered features and changes along the flow's tree paths. For live scoring, provision the approved Task 3 artifact at `artifacts/winner.joblib` or point `SENTINELAI_MODEL_PATH` to its file. The app checks SHA-256 and the feature contract before use. Set `SENTINELAI_PRIVATE_CASES` locally only if you have the private academic case bundle. Scores remain uncalibrated.
 
-The v1.0 deployment uses `release/v1.0`, the root `streamlit_app.py` entry point and Python 3.12. Public visitors can explore saved scores and explanations for synthetic flows. Live scoring on the host requires an approved method for provisioning the verified model. The original registration link still points to the [Phase 0 preview](https://sentinelai-arsanyosama.streamlit.app/).
+The v1.0 deployment uses `release/v1.0`, the root `streamlit_app.py` entry point and Python 3.12. Public visitors can explore saved scores and explanations for synthetic flows. Cloud live scoring requires team approval and private model provisioning. See the [deployment and verification steps](docs/REPRODUCTION.md#controlled-cloud-inference). The original registration link still points to the [Phase 0 preview](https://sentinelai-arsanyosama.streamlit.app/).
 
 ## Project map
 

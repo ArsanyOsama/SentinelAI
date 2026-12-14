@@ -1,5 +1,36 @@
 # SentinelAI v1.0 release candidate
 
+## Cumulative baseline at `cbbc19a`
+
+| Inherited requirement | Baseline status | Evidence or remaining gap |
+|---|---|---|
+| Final acceptance · Session 1 reconciliation, provenance, frozen partitions, model selection, original parity, errors, calibration evidence, explanations and reload | PASS | Acceptance table below, `reports/holdout_audit.json`, `reports/feature_check.json`, model manifest and executed defense sections 1–11. |
+| Final acceptance · Course, labs, Task 1–3, final rubric and TA alignment | PASS | Course and TA traceability below and `docs/ASSESSMENT.md`. Concepts considered but excluded are documented in the defense notes. |
+| Final acceptance · Application hardening, edge cases, resource measurement, isolation and evidence exports | PASS | Prior clean pinned environment and `scripts/smoke_app.py`; local capacity sample and successful public recorded report download. |
+| Final acceptance · University archive, launch guide, study materials and model access | PARTIAL | Verified 64-file private Session 2 archive on C:. D: synchronization and verified team roster outstanding. |
+| Final acceptance · Public deployment and revision control | PARTIAL | Public recorded release verified from `release/v1.0`. Runtime layout lacks a visible build identifier. Original `main` registration app is a separate deployment. |
+| Product demonstration · Guided synthetic and private correct, missed and false-alert cases | PASS | `data/guided_examples.json`, private case bundle, `sentinelai/demo.py`, public walkthrough and automated local cases. |
+| Product demonstration · Score explanations, comparison, uncertainty and human review | PARTIAL | Exact attribution, export and separate dispositions are verified. The score bar lacks a threshold marker and findings follow the review form. |
+| Product demonstration · Overview, workload, model assurance, confusion, comparison, reliability and capacity | PASS | `sentinelai/dashboard.py`, `sentinelai/demo.py`, prior browser acceptance and frozen reports. Workload is explicitly conditional. |
+| Product quality · Compact consistent navigation, progressive disclosure, responsive hierarchy and batch summaries | PARTIAL | Views are wired and one prior mobile width fit. Horizontal navigation wraps and batch summary omits flagged/below-threshold totals. |
+| Product quality · Future integration boundaries, simple editable architecture, no fake telemetry | PASS | Separate validation, inference, investigation and Streamlit views with pinned dependencies. |
+| Public portfolio · README architecture, capabilities, benchmark, cards, reproduction, limitations, roadmap, attribution and LinkedIn script | PARTIAL | README, this audit, `docs/PRODUCT.md` and `docs/DEMO.md`. Repository screenshots and independently verified team roster still needed. |
+| Cumulative acceptance · Six audience checks and desktop/mobile before-and-after evidence | PARTIAL | Prior audience review recorded below. Current-session comparison pending. |
+| Public live inference and fresh-visitor scored workflows | BLOCKED | Team approval for cloud use of the private fitted model and a restricted delivery URL are missing. |
+| Roster, course video and official submission | BLOCKED | Team names and enrollment details must come from the official roster. Demo recording and submission are team actions. |
+| Enterprise deployment, sustained cloud load and independent-network claims | DEFERRED | Outside the approved research-release scope. |
+
+## UX.2.1 closure
+
+| Gate | Status | Evidence |
+|---|---|---|
+| Product hierarchy and responsive navigation | PASS | Sidebar workspace navigation, contextual actions, compact overview and before/after captures at 1280 and 390 pixels in `docs/screenshots/`. Browser check found zero horizontal overflow on the phone overview. |
+| Guided evidence, batch summaries and analyst assessment | PASS | Score and threshold share a chart. Feature preparation and exact contributions are expandable. Batch counts reconcile across acceptance and disposition. Independent verification precedes the report and human disposition. Local and recorded-mode regressions passed. |
+| Hosted model provisioning | BLOCKED | The loader passed bounded-response, matching-artifact, wrong-payload and redirect tests. Real hosted scoring needs an approved private artifact URL. [Operator steps](REPRODUCTION.md#controlled-cloud-inference) |
+| Scientific and academic preservation | PASS | Model, threshold, reports, original notebooks and executed defense evidence retained from the verified checkpoint. Scientific acceptance carries forward. |
+| Submission metadata and final recording | BLOCKED | Await the official team roster and team-recorded demonstration. |
+| Public portfolio artifacts | PASS | README contains actual comparison images and the architecture diagram. The model card, research limitations, reproducibility and [LinkedIn walkthrough](DEMO.md) use observed evidence. |
+
 The course release covers the UNSW benchmark, public guided demonstration and local model-enabled analyst workflow. The larger cross-source, IoT, deep-learning and scale milestones remain outside this course release. The hosted build uses `release/v1.0`, root `streamlit_app.py` and Python 3.12. Public sharing, the synthetic case picker and the model-assurance views were verified on 14 December 2026. [Hosted v1.0 preview](https://sentinelai-v1-arsanyosama.streamlit.app/)
 
 ## Evidence and acceptance

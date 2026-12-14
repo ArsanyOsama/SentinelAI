@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import sys
+from unittest.mock import MagicMock, patch
 
 import pandas as pd
 from streamlit.testing.v1 import AppTest
@@ -54,6 +55,7 @@ def main():
     app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
     assert not app.exception
     assert any(metric.label == "Flows flagged for review" for metric in app.metric)
+    assert any("UX.2.1" in item.value for item in app.caption)
     next(button for button in app.button if button.label == "Open guided investigation").click().run()
     assert not app.exception and app.radio(key="workspace").value == "Guided demo"
     assert any("Passed validation" in item.value for item in app.success)
@@ -73,12 +75,29 @@ def main():
     assert not app.exception
     assert any(metric.label == "Average precision" for metric in app.metric)
     if args.with_model:
-        from sentinelai.inference import load_verified, score_batch
+        from sentinelai.inference import load_hosted_model, load_verified, score_batch
 
         artifact = Path(os.environ.get("SENTINELAI_MODEL_PATH", ROOT / "artifacts/winner.joblib"))
         manifest = json.loads((ROOT / "data/model_manifest.json").read_text())
         model = load_verified(artifact, manifest["sha256"], columns)
         assert score_batch(model, rows)["attack_score"].between(0, 1).all()
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.status_code = 200
+        response.raw.read.return_value = artifact.read_bytes()
+        with patch("sentinelai.inference.requests.get", return_value=response) as fetch:
+            hosted = load_hosted_model("https://private.example/model", manifest["sha256"], columns)
+            assert score_batch(hosted, rows)["attack_score"].equals(score_batch(model, rows)["attack_score"])
+            assert fetch.call_args.kwargs["allow_redirects"] is False
+            response.raw.read.assert_called_once_with(manifest["artifact_bytes"] + 1)
+            for payload, status in [(b"wrong artifact", 200), (b"", 302)]:
+                response.raw.read.return_value = payload
+                response.status_code = status
+                try:
+                    load_hosted_model("https://private.example/model", manifest["sha256"], columns)
+                except ValueError:
+                    continue
+                raise AssertionError("Unverified model response passed provisioning.")
         app.radio(key="workspace").set_value("Flow analyzer").run()
         next(button for button in app.button if button.label == "Score flow").click().run()
         assert not app.exception and not app.error
@@ -88,6 +107,8 @@ def main():
         next(button for button in app.button if button.label == "Score flows").click().run()
         assert not app.exception and not app.error
         scored = next(table.value for table in app.dataframe if "attack_score" in table.value.columns)
+        assert {metric.label: metric.value for metric in app.metric} == {
+            "Accepted": "1", "Rejected": "0", "Flagged": "0", "Below threshold": "1"}
         assert scored["attack_score"].between(0, 1).all()
         assert scored["triage_label"].isin(["Flagged for review", "Benign prediction"]).all()
         demo = json.loads((ROOT / "data/reference_demo.json").read_text())

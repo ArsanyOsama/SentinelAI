@@ -4,12 +4,39 @@ from pathlib import Path
 
 import altair as alt
 import pandas as pd
+from requests import RequestException
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
+from urllib3.exceptions import HTTPError
 
 from sentinelai.demo import guided_demo, workload_simulator
-from sentinelai.inference import MANIFEST, explain_flow, load_verified, score_batch
+from sentinelai.inference import MANIFEST, explain_flow, load_hosted_model, load_verified, score_batch
 from sentinelai.investigation import csv_text, report_text
 from sentinelai.validation import read_batch, validate
+
+SECTIONS = ["Overview", "Guided demo", "Flow analyzer", "Batch analysis", "Review queue",
+            "Model assurance", "Data & pipeline"]
+
+
+def open_section(label, section, primary=False):
+    st.button(label, type="primary" if primary else "secondary",
+              on_click=lambda: st.session_state.update(workspace=section))
+
+
+def score_comparison(score, threshold):
+    data = pd.DataFrame({"value": [score, threshold], "marker": ["Attack score", "Review threshold"]})
+    axis = alt.X("value:Q", title=None, scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(tickCount=5))
+    base = alt.Chart(data).encode(x=axis)
+    rule = base.transform_filter(alt.datum.marker == "Review threshold").mark_rule(
+        strokeDash=[4, 3], strokeWidth=2, color="#e6ad62")
+    point = base.transform_filter(alt.datum.marker == "Attack score").mark_point(
+        filled=True, color="#72dccc", size=130).encode(y=alt.value(18))
+    st.altair_chart((rule + point).properties(height=36), width="stretch")
+    direction = "above" if score >= threshold else "below"
+    if score == threshold:
+        st.caption(f"Score meets the {threshold:.4f} review threshold.")
+    else:
+        st.caption(f"Score is {abs(score - threshold):.4f} {direction} the {threshold:.4f} review threshold.")
 
 
 def display_name(name):
@@ -44,18 +71,13 @@ def inspect_flow(row, score, threshold, evidence):
         st.subheader("Model decision")
         label = "Flagged for review" if score >= threshold else "Benign prediction"
         st.metric(label, f"{score:.4f}", help="Uncalibrated attack score from the reference Random Forest.")
-        st.progress(float(score), text=f"Attack score · Review threshold {threshold:.4f}")
+        score_comparison(score, threshold)
         if score >= threshold:
             st.warning("Review this flow against independent traffic or endpoint evidence.")
         st.caption("The model compares this flow with patterns learned from the benchmark. An analyst decides whether to investigate.")
-    st.subheader("How the pipeline prepared this flow")
-    a, b, c = st.columns(3)
-    a.markdown("**Validate · 32 fields**\n\nCheck schema, numeric types, ranges and missing values.")
-    b.markdown("**Engineer · 66 features**\n\nBuild traffic volumes, direction ratios, TCP bits and categorical codes.")
-    c.markdown(f"**Transform · {evidence['transformed_width']} columns**\n\nApply the fitted imputer, scaler and one-hot encoder.")
     examples = pd.Series(evidence["engineered_examples"], name="Engineered value")
-    with st.expander("See engineered values for this flow"):
-        st.write("The preparation adds flow totals, direction ratios and protocol indicators. Learned preprocessing applies the saved training medians, scale and categories.")
+    with st.expander(f"Feature preparation · 32 raw fields → 66 row features → {evidence['transformed_width']} model inputs"):
+        st.write("Validation checks schema, numeric values and ranges. Feature engineering calculates flow totals and protocol indicators. Fitted preprocessing applies training medians, scales and categories.")
         st.dataframe(examples.to_frame(), width="stretch")
     st.subheader("What moved the score")
     effects = pd.DataFrame(evidence["contributions"])
@@ -85,6 +107,11 @@ def inspect_flow(row, score, threshold, evidence):
 @st.cache_resource
 def get_model(path, expected_sha, features):
     return load_verified(Path(path), expected_sha, list(features))
+
+
+@st.cache_resource(show_spinner=False)
+def get_hosted_model(url, expected_sha, features):
+    return load_hosted_model(url, expected_sha, list(features))
 
 
 def run_case(model, rows):
@@ -144,7 +171,12 @@ def batch_analysis(model, columns, example):
         errors = st.session_state.batch_errors
         batch = st.session_state.get("flow_batch")
         count = 0 if batch is None else len(batch[1])
-        st.write(f"Received **{count + len(errors):,}** · Scored **{count:,}** · Rejected **{len(errors):,}**")
+        flagged = 0 if batch is None else int(batch[1]["predicted_label"].sum())
+        st.caption(f"Batch outcome · {count + len(errors):,} rows received")
+        totals = st.columns([1, 1, 1, 1.5])
+        for column, label, value in zip(totals, ("Accepted", "Rejected", "Flagged", "Below threshold"),
+                                        (count, len(errors), flagged, count - flagged)):
+            column.metric(label, f"{value:,}")
         if not errors.empty:
             st.dataframe(errors, hide_index=True, width="stretch")
     if "flow_batch" in st.session_state:
@@ -152,6 +184,7 @@ def batch_analysis(model, columns, example):
         st.dataframe(scores, hide_index=True, width="stretch")
         st.download_button("Export scoring results", scores.to_csv(index=False), mime="text/csv",
                            file_name="sentinelai_scores.csv")
+        open_section("Open review queue", "Review queue")
     if st.button("Clear batch and reviews"):
         for key in ("flow_batch", "batch_errors", "reviews", "manual_case"):
             st.session_state.pop(key, None)
@@ -181,6 +214,13 @@ def review_queue(model):
     reviews = st.session_state.setdefault("reviews", {})
     previous = reviews.get(case_id, ("Unreviewed", ""))
     choices = ["Unreviewed", "Needs investigation", "Closed after review"]
+    with st.container(border=True):
+        st.markdown("**Model finding**")
+        st.write(f"{prediction.triage_label} · score {prediction.attack_score:.4f}")
+        score_comparison(prediction.attack_score, prediction.decision_threshold)
+        st.markdown("**Independent verification**")
+        st.write("Compare the flow with the asset’s expected services and check exporter or endpoint logs. A flow record supplies neither packet contents nor a verified incident outcome.")
+    st.markdown("**Analyst assessment**")
     with st.form(f"review-{case_id}"):
         disposition = st.selectbox("Analyst disposition", choices, index=choices.index(previous[0]))
         notes = st.text_area("Analyst notes", previous[1], max_chars=500)
@@ -193,10 +233,6 @@ def review_queue(model):
     except ValueError:
         st.error("The explanation could not be verified for this flow.")
         return
-    st.markdown("**Model prediction**")
-    st.write(f"{prediction.triage_label} · Score {prediction.attack_score:.4f} · Threshold {prediction.decision_threshold:.4f}")
-    st.markdown("**Evidence and uncertainty**")
-    st.caption("A flow record can support triage. Confirm suspicious behavior using independent network or endpoint evidence.")
     with st.expander("Investigation report with evidence IDs"):
         st.text(report)
     st.download_button("Export investigation report", report, file_name="sentinelai_case.txt", mime="text/plain")
@@ -273,40 +309,56 @@ def model_intelligence(base, report, demo):
             st.dataframe(pd.DataFrame(check["validation_permutation"]), hide_index=True)
 
 
-def dashboard(base, artifact_path, report, contract):
+def dashboard(base, artifact_path, report, contract, build):
     columns = contract["source_input_columns"]
     example = json.loads((base / "data/synthetic_examples.json").read_text())
     demo = json.loads((base / "data/reference_demo.json").read_text())
     model = None
-    if artifact_path.is_file():
-        try:
+    local_model = artifact_path.is_file()
+    model_error = False
+    try:
+        if local_model:
             model = get_model(str(artifact_path), report["model_sha256"], tuple(columns))
-        except (ValueError, OSError, TypeError, KeyError, ImportError, EOFError):
-            st.error("The reference model could not be verified. Check the approved artifact and pinned environment.")
-    section = st.radio("Workspace", ["Overview", "Guided demo", "Flow analyzer", "Batch analysis", "Review queue",
-                                     "Model assurance", "Data & pipeline"], horizontal=True,
-                       key="workspace", label_visibility="collapsed")
-    st.divider()
+        else:
+            url = st.secrets.get("SENTINELAI_MODEL_URL")
+            if url is not None:
+                model = get_hosted_model(url, report["model_sha256"], tuple(columns))
+    except StreamlitSecretNotFoundError:
+        pass
+    except (RequestException, HTTPError, ValueError, OSError, TypeError, KeyError, ImportError, EOFError):
+        model_error = True
+    with st.sidebar:
+        st.subheader("SentinelAI")
+        st.caption(f"Research workspace · {build}")
+        section = st.radio("Workspace", SECTIONS, key="workspace", label_visibility="collapsed")
+        st.divider()
+        st.caption("Live inference · verified Task 3 model" if model is not None else "Public preview · recorded synthetic results")
+    st.caption(f"SENTINELAI  /  {section.upper()}  /  {build}")
+    if model_error:
+        st.warning("Live scoring is unavailable because the model could not be verified. Guided examples use recorded results.")
     if section == "Overview":
-        st.subheader("Network-flow triage")
-        st.write("Security teams need to decide which network flows deserve review. SentinelAI scores flow summaries and shows which measurements influenced the decision.")
-        action, status = st.columns([2, 1])
-        with action:
-            st.button("Open guided investigation", type="primary",
-                      on_click=lambda: st.session_state.update(workspace="Guided demo"))
-            st.caption("Follow an example through validation, scoring, investigation and export.")
-        with status:
-            st.markdown("**Model availability**")
-            st.caption("Live inference · verified Task 3 model" if model else "Public preview · recorded synthetic results")
-        st.subheader("What the benchmark showed")
+        st.title("Network-flow triage")
+        st.write("Review network-flow scores and inspect the evidence behind each model decision.")
+        with st.container(border=True):
+            st.markdown("**Start an investigation**")
+            st.caption("Inspect the input, see how the model scored it, then record a review and export the findings.")
+            open_section("Open guided investigation", "Guided demo", primary=True)
+            if model is not None:
+                open_section("Score a flow", "Flow analyzer")
+                open_section("Score a batch", "Batch analysis")
+            else:
+                st.caption("Public preview · recorded synthetic results. Live scoring requires a verified model on the host.")
+        st.subheader("Holdout benchmark")
         recall, false_alerts = st.columns(2)
         recall.metric("Labeled attacks flagged", f"{report['tp']:,} / {report['attacks']:,}")
         false_alerts.metric("Benign flows flagged", f"{report['fp']:,} / {report['fp']+report['tn']:,}")
         st.caption(f"Measured on {report['rows']:,} reserved NF-UNSW-NB15-v2 flows. Open Model assurance for reliability, errors and evaluation limits.")
-        workload_simulator(report)
+        open_section("View model assurance", "Model assurance")
+        with st.expander("Estimate daily review workload"):
+            workload_simulator(report)
         st.link_button("Source and research", "https://github.com/ArsanyOsama/SentinelAI/tree/release/v1.0")
     elif section == "Guided demo":
-        guided_demo(base, model, columns, inspect_flow)
+        guided_demo(base, model, columns, inspect_flow, allow_private_cases=local_model)
     elif section == "Flow analyzer":
         flow_analyzer(model, columns, example, demo)
     elif section == "Batch analysis":

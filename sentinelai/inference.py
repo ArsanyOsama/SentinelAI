@@ -4,22 +4,42 @@ from io import BytesIO
 import json
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 import joblib
 import numpy as np
 import pandas as pd
+import requests
 import sklearn
 
 MANIFEST = json.loads((Path(__file__).resolve().parents[1] / "data/model_manifest.json").read_text())
 
 
 def load_verified(path, expected_sha, columns):
+    if path.stat().st_size != MANIFEST["artifact_bytes"]:
+        raise ValueError("Model file size differs from the reviewed reference.")
+    return load_verified_bytes(path.read_bytes(), expected_sha, columns)
+
+
+def load_hosted_model(url, expected_sha, columns):
+    """An operator-supplied private object URL, never a visitor input."""
+    destination = urlsplit(url)
+    if destination.scheme != "https" or not destination.hostname or destination.username is not None:
+        raise ValueError("A private HTTPS model URL is required.")
+    maximum = MANIFEST["artifact_bytes"]
+    with requests.get(url, stream=True, timeout=(4, 10), allow_redirects=False) as response:
+        if response.status_code != 200:
+            raise ValueError("The approved model object is unavailable.")
+        model_bytes = response.raw.read(maximum + 1)
+    return load_verified_bytes(model_bytes, expected_sha, columns)
+
+
+def load_verified_bytes(model_bytes, expected_sha, columns):
     if sklearn.__version__ != MANIFEST["scikit_learn"]:
         raise ValueError("The model needs the scikit-learn version pinned in requirements.txt.")
-    if expected_sha != MANIFEST["sha256"] or path.stat().st_size != MANIFEST["artifact_bytes"]:
+    if expected_sha != MANIFEST["sha256"] or len(model_bytes) != MANIFEST["artifact_bytes"]:
         raise ValueError("Model configuration or file size differs from the reviewed reference.")
-    model_bytes = path.read_bytes()
     if hashlib.sha256(model_bytes).hexdigest() != expected_sha:
         raise ValueError("Model fingerprint differs from the reviewed reference.")
     helper = Path(__file__).resolve().parents[1] / "reproduction" / "task2"

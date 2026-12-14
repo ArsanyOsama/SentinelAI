@@ -1,5 +1,12 @@
 # Reproduction and artifact access
 
+## Controlled cloud inference
+
+1. Confirm team authorization to transfer the approved `winner.joblib` to Streamlit Community Cloud. Check its SHA-256 against `data/model_manifest.json`. Keep the model bucket private. Upload only that file to approved private HTTPS object storage. For Amazon S3, select the object and choose **Actions → Share with a presigned URL** for a short demo window. [S3 instructions](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ShareObjectPreSignedURL.html)
+2. In [Streamlit workspace](https://share.streamlit.io/), open the menu for **sentinelai-v1-arsanyosama → Settings → Secrets**. Add `SENTINELAI_MODEL_URL = "<private HTTPS presigned object URL>"` as a top-level entry. Keep the URL inside Secrets. Do not publish it or include private case records. [Streamlit Secrets instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management)
+3. Reopen the app in a private browser window. Expect **Live inference · verified Task 3 model**. Use **Flow analyzer → Score flow**, then **Batch analysis → Use the synthetic example → Score flows → Open review queue**. The shipped bidirectional example should score about `0.447830`. Turn off the flagged-only filter, save a disposition and download the report. The app refuses redirects and checks content size, SHA-256, fitted schema and threshold before enabling inference.
+4. Remove `SENTINELAI_MODEL_URL` when the demo window ends. If the host restarts after the URL expires, provide a fresh approved URL or keep recorded-preview mode. Verify the visible mode before any demonstration.
+
 The bundled notebooks contain source cells without saved outputs. The completed reference and its results remain in the original Colab/Drive workspace.
 
 1. Obtain the reviewed NF-UNSW-NB15-v2 source and its feature dictionary through the [official dataset page](https://www.cyber.uq.edu.au/node/824). Record source URL, archive/version and permitted use. The reviewed CSV SHA-256 is `05019e3ac8d55b3f074f9f042623bbbb1af2527b8b78558c69353ccb2ccefa3f`.

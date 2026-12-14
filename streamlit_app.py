@@ -12,8 +12,6 @@ ARTIFACT = Path(os.environ.get("SENTINELAI_MODEL_PATH", BASE / "artifacts" / "wi
 REPORT = json.loads((BASE / "reports" / "reference_metrics.json").read_text(encoding="utf-8"))
 CONTRACT = json.loads((BASE / "data" / "feature_contract.json").read_text(encoding="utf-8"))
 
-st.set_page_config(page_title="SentinelAI", layout="wide")
-st.title("SentinelAI")
-st.caption("Network intrusion research workspace")
+st.set_page_config(page_title="SentinelAI", layout="wide", initial_sidebar_state="auto")
 
-dashboard(BASE, ARTIFACT, REPORT, CONTRACT)
+dashboard(BASE, ARTIFACT, REPORT, CONTRACT, "v1.0 · UX.2.1")

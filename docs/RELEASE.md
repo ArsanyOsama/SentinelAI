@@ -82,3 +82,14 @@ See [the full rubric assessment](ASSESSMENT.md), [product requirements](REQUIREM
 | Software engineer | Clean pinned install and dependency check, model-enabled and preview smoke tests, malformed inputs and review isolation. |
 | Recruiter | Guided synthetic example demonstrates the workflow without publishing the fitted model or private records. |
 | Public visitor | Verified public sharing, labeled recorded examples, plain-language score explanation and scenario estimates. The guided screen fit a 390-pixel viewport during local browser verification. |
+
+## UX.2.2 acceptance
+
+| Check | Evidence |
+|---|---|
+| Threshold and protocol | Live local TCP scored 0.4478, below the 0.6456 cutoff. Live UDP scored 0.7485, above it. The amber cutoff and teal score both have matching text. |
+| Layout | Checked the desktop overview and the investigation panel at 390 pixels. [Desktop](screenshots/ux22-desktop.jpg) · [Phone](screenshots/ux22-mobile.jpg) |
+| Application regression | Model-enabled and recorded-preview suites passed. They include input rejection, batch scoring, review isolation, export, and four private benchmark cases in local model mode. |
+| Scientific evidence | The frozen model, threshold, reports, and defense notebook remain unchanged. All 250,000 holdout predictions previously passed replay parity. |
+| Hosted acceptance | Verify the visible UX.2.2 version and recorded workflow after deployment. Hosted live scoring requires approved private artifact provisioning and a fresh session test. |
+| Academic submission | Team roster and recorded demonstration require team completion. |

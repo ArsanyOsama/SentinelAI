@@ -1,8 +1,8 @@
 # SentinelAI
 
-![SentinelAI UX.2.1 desktop overview](docs/screenshots/after-desktop.jpg)
+![SentinelAI UX.2.2 desktop overview](docs/screenshots/ux22-overview.jpg)
 
-Compare the previous [desktop](docs/screenshots/before-desktop.jpg) and [phone](docs/screenshots/before-mobile.jpg) layouts with the redesigned [phone overview](docs/screenshots/after-mobile.jpg). The before images show the hosted baseline. The after images show build UX.2.1 in a local browser running in recorded-preview mode.
+Local UX.2.2 screenshots show the [TCP case on desktop](docs/screenshots/ux22-desktop.jpg) and the [UDP case on a phone](docs/screenshots/ux22-mobile.jpg). Compare the earlier hosted [desktop](docs/screenshots/before-desktop.jpg) and [phone](docs/screenshots/before-mobile.jpg) layouts.
 
 SentinelAI helps security analysts prioritize network flows for review. It classifies a flow as benign or attack-labelled, using network measurements rather than addresses or ground-truth attack names as inputs.
 

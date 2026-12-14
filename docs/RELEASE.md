@@ -1,6 +1,6 @@
 # SentinelAI v1.0 release candidate
 
-The course release covers the UNSW benchmark, public guided demonstration and local model-enabled analyst workflow. The larger cross-source, IoT, deep-learning and scale milestones remain outside this course release.
+The course release covers the UNSW benchmark, public guided demonstration and local model-enabled analyst workflow. The larger cross-source, IoT, deep-learning and scale milestones remain outside this course release. The hosted build uses `release/v1.0`, root `streamlit_app.py` and Python 3.12. Public sharing, the synthetic case picker and the model-assurance views were verified on 14 December 2026. [Hosted v1.0 preview](https://sentinelai-v1-arsanyosama.streamlit.app/)
 
 ## Evidence and acceptance
 
@@ -40,3 +40,14 @@ See [the full rubric assessment](ASSESSMENT.md), [product requirements](REQUIREM
 - Fuzzers contributed 94 misses out of 2,331 labeled flows, and Exploits contributed 80 out of 3,442. Analysis had 25 misses out of 193, about 13%. These are descriptive benchmark labels. The classifier produces a binary decision.
 - The guided workspace distinguishes model prediction, benchmark label, missing evidence and human disposition. The workload simulator is conditional on the selected prevalence and on benchmark rates transferring to the scenario. Real transfer and traffic baselines still need measurement.
 - The fitted model, source CSV, row-level predictions and benchmark case records stay in the approved private workspace. Live cloud scoring needs a secure artifact provisioning path and a hosted test. [Demo and delivery notes](DEMO.md)
+
+## Demonstration acceptance
+
+| Audience | Verified behavior |
+|---|---|
+| University evaluator | All 12 defense cells executed and captured. Task-to-rubric traceability and original executed notebook evidence are in the academic package. |
+| Security analyst | Verified live and recorded score provenance, path evidence, threshold decisions, investigation report and local review exports. |
+| ML researcher | Original prediction parity, attack-family offsets, reliability bins, development-fold permutation and full path reconciliation. |
+| Software engineer | Clean pinned install and dependency check, model-enabled and preview smoke tests, malformed inputs and review isolation. |
+| Recruiter | Guided synthetic example demonstrates the workflow without publishing the fitted model or private records. |
+| Public visitor | Verified public sharing, labeled recorded examples, plain-language score explanation and scenario estimates. The guided screen fit a 390-pixel viewport during local browser verification. |

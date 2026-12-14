@@ -6,7 +6,7 @@ The current benchmark is **NF-UNSW-NB15-v2**. The selected Random Forest was fit
 
 ## Start the app
 
-[Open the public SentinelAI dashboard](https://sentinelai-arsanyosama.streamlit.app/) to inspect the worked flow, feature pipeline and reference benchmark.
+[Open the public SentinelAI v1.0 preview](https://sentinelai-v1-arsanyosama.streamlit.app/) to inspect the guided flow, feature pipeline and reference benchmark.
 
 Start with **Guided demo** to follow a synthetic flow through its input contract, fitted preprocessing, score and analyst review. **Model assurance** shows benchmark errors and reliability. **Overview** estimates alert workload under an assumed prevalence. The local release adds live single-flow and CSV scoring, session-scoped reviews and evidence exports. [Release audit](docs/RELEASE.md) · [Demo script](docs/DEMO.md)
 
@@ -28,7 +28,7 @@ python -m venv .venv
 
 The local address is `http://localhost:8501`. The guide shows raw measurements, selected engineered features and changes along the flow's tree paths. For live scoring, provision the approved Task 3 artifact at `artifacts/winner.joblib` or point `SENTINELAI_MODEL_PATH` to its file. The app checks SHA-256 and the feature contract before use. Set `SENTINELAI_PRIVATE_CASES` locally only if you have the private academic case bundle. Scores remain uncalibrated.
 
-The public deployment uses branch `main`, the root `streamlit_app.py` entry point, and Python 3.12. The entry point loads the dashboard views and resolves paths to the input contract and benchmark files. The public preview displays a saved score and explanation. Live scoring on the host requires provisioning the verified model in the deployment environment. [Official deployment instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
+The v1.0 deployment uses `release/v1.0`, the root `streamlit_app.py` entry point and Python 3.12. Public visitors can explore saved scores and explanations for synthetic flows. Live scoring on the host requires an approved method for provisioning the verified model. The original registration link still points to the [Phase 0 preview](https://sentinelai-arsanyosama.streamlit.app/).
 
 ## Project map
 

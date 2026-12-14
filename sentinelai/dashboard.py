@@ -304,7 +304,7 @@ def dashboard(base, artifact_path, report, contract):
         false_alerts.metric("Benign flows flagged", f"{report['fp']:,} / {report['fp']+report['tn']:,}")
         st.caption(f"Measured on {report['rows']:,} reserved NF-UNSW-NB15-v2 flows. Open Model assurance for reliability, errors and evaluation limits.")
         workload_simulator(report)
-        st.link_button("Source and research", "https://github.com/ArsanyOsama/SentinelAI")
+        st.link_button("Source and research", "https://github.com/ArsanyOsama/SentinelAI/tree/release/v1.0")
     elif section == "Guided demo":
         guided_demo(base, model, columns, inspect_flow)
     elif section == "Flow analyzer":
